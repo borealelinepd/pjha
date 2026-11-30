@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonnett’s PJHA Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, field-ready safety paperwork — fast to tick through in gloves on a phone
+   IDEA: the carbon-copy PJHA pad on the unit dash, made digital
+   PICTURE: the form itself, one calm column, numbered sections
+   COLOUR and TYPE: white sheets on light grey, deep ink header, hi-vis orange accent; Barlow Condensed + Barlow
+   LAYOUT: header band, section links, sections as sheets, sticky save bar at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ed,#101419);--card:light-dark(#fff,#1a2027);--ink:light-dark(#141920,#e7eaed);--mut:light-dark(#5b6470,#9aa4af);--line:light-dark(#d9ddd8,#2c343d);--acc:#ff6b1a;--accInk:light-dark(#b8460a,#ff9a5c);--head:light-dark(#18232f,#0a0f14);--bad:light-dark(#c0261a,#ff7a6e);--chk:light-dark(#fff5ee,#2a1e16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+html{scroll-padding-top:72px}
+header{background:var(--head);color:#fff;padding:24px max(5vw,16px) 22px;border-bottom:5px solid var(--acc);display:flex;gap:18px;align-items:center}
+.logo{flex:none;width:clamp(96px,18vw,150px);background:#fff;border-radius:8px;padding:8px}
+@media(max-width:480px){header{flex-direction:column;align-items:flex-start}}
+header h1{font:700 clamp(28px,5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance;max-width:760px}
+header p{margin:0;color:#b9c3cd;font-size:15px;max-width:640px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Barlow,system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px clamp(14px,3vw,26px);margin-bottom:18px}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+h2 i{font-style:normal;color:var(--accInk)}
+.f{padding:12px 0;border-top:1px solid var(--line)}.f:first-of-type{border-top:0}
+.lab{display:block;font-weight:600;margin-bottom:6px}.rq{color:var(--bad);margin-left:3px}
+.hint{font-size:13px;color:var(--mut);margin:-2px 0 6px}
+input[type=text],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.ck input:focus-visible+span{outline:3px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
+.ck:has(input:checked){background:var(--chk);border-color:var(--acc)}
+.opts{display:grid;gap:0}.opts.row{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0 6px}
+.sub{margin-top:6px}
+.card{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.signer{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:76px;border:1px dashed var(--mut);background:var(--bg)}
+.signer.has{border-style:solid;background:var(--card)}
+.signer b{display:block;font-size:16px}.signer small{color:var(--mut);font-weight:500}
+.signer .im{height:56px;background:#fff;border-radius:6px;display:grid;place-items:center;color:#8a929b;font-size:13px;border:1px solid var(--line)}
+.signer img{max-width:100%;max-height:52px}
+.rm{flex:none;padding:0 12px;color:var(--bad)}
+.add{width:100%;border:2px dashed var(--acc);color:var(--accInk);background:transparent;font-size:16px;min-height:52px}
+.sm{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,12px) calc(10px + env(safe-area-inset-bottom));height:100dvh}
+.smTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.smTop b{font:700 22px "Barlow Condensed",sans-serif}
+.pad{position:relative;flex:1;min-height:180px;background:#fff;border:1px solid #c9ced3;border-radius:10px;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.pad .ln{position:absolute;left:6%;right:6%;bottom:26%;border-bottom:2px solid #c3c9cf;pointer-events:none}
+.pad .ln::before{content:"✕";position:absolute;left:0;bottom:4px;color:#9aa4af;font-size:18px}
+.pad .ph{position:absolute;left:6%;bottom:calc(26% - 26px);color:#8a929b;font-size:14px;pointer-events:none}
+.smBot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.smBot button{min-height:52px;font-size:17px}
+.smTip{display:none;margin:0;font-size:13px;color:var(--mut)}
+@media(orientation:portrait) and (max-width:600px){.smTip{display:block}}
+body.lock{overflow:hidden}
+.step{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.big{min-height:56px;font-size:18px;margin-top:14px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
+button{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:9}
+.bar small{color:var(--mut)}.bb{display:flex;gap:8px;flex:none}
+#top{position:fixed;right:max(3vw,12px);bottom:calc(78px + env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;border-radius:50%;font-size:24px;line-height:1;padding:0;background:var(--head);color:#fff;border:2px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.f.bad .lab{color:var(--bad)}.f.bad input,.f.bad select,.f.bad textarea,.f.bad .signer,.f.bad .ck{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin-top:4px}
+#done{border:2px solid var(--acc)}
+#done .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note{font-size:14px;color:var(--mut)}
+.mail{overflow-wrap:anywhere;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+#report{display:none}
+@page{size:letter;margin:.4in .45in}
+@media print{
+body{background:#fff!important;color:#000;padding:0;font:8pt/1.28 Barlow,Arial,sans-serif}
+body>*:not(#report){display:none!important}
+#report{display:block;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rh{display:flex;gap:14px;align-items:center;border-bottom:2.5px solid #ff6b1a;padding-bottom:6px;margin-bottom:6px}
+.rh img{width:92px}.rh h1{font:700 16pt/1.05 "Barlow Condensed",Arial Narrow,sans-serif;margin:0}
+.rh p{margin:2px 0 0;font-size:7.5pt;color:#444}
+.kv{width:100%;border-collapse:collapse;margin-bottom:6px}
+.kv td{border:1px solid #bbb;padding:2px 5px;vertical-align:top}
+.kv td b{display:block;font-size:6.5pt;color:#555;font-weight:600;text-transform:none}
+.cols{column-count:2;column-gap:16px;column-rule:1px solid #ddd}
+#report h2{font:700 9.5pt "Barlow Condensed",Arial Narrow,sans-serif;margin:6px 0 3px;padding-bottom:1px;border-bottom:1.5px solid #ff6b1a;break-after:avoid;display:block}
+#report h2 i{font-style:normal;color:#c24e0c;margin-right:4px}
+.it{break-inside:avoid;margin:0 0 3px}
+.it>b{font-weight:600}
+.it ul{margin:0;padding:0;list-style:none}
+.it li{padding-left:11px;text-indent:-11px}.it li::before{content:"✓ ";color:#c24e0c;font-weight:700}
+.full{margin:0 0 4px}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px;break-inside:avoid}
+.sg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sg div{border:1px solid #bbb;border-radius:3px;padding:2px 5px;break-inside:avoid}
+.sg img{display:block;height:30px;max-width:100%;object-fit:contain;margin:0 auto}
+.sg span{display:block;border-top:1px solid #999;font-size:7.5pt}
+.sg em{font-style:normal;color:#555;font-size:6.5pt}
+.foot{margin-top:6px;font-size:6.5pt;color:#555}
+}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="Boreal E-line Pump Down" src="data:image/png;base64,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">
+  <div><h1>Bonnett’s Pre-Job Hazard Assessment &amp; Safety Meeting (Wireline)</h1>
+  <p>Your answers save on this device as you go. Fields marked <b style="color:var(--acc)">*</b> are required.</p></div>
+</header>
+<nav id="nav"></nav>
+<main>
+  <form id="frm" novalidate></form>
+  <section id="done" hidden>
+    <h2>Form complete</h2>
+    <p>Send to: <span class="mail" id="to"></span></p>
+    <div class="acts">
+      <button type="button" class="pri" id="print">Print / save as PDF</button>
+      <button type="button" id="copy">Copy as text</button>
+      <a id="mailto"><button type="button">Open email draft</button></a>
+      <button type="button" id="new">Start next form</button>
+    </div>
+    <p class="note" id="msg">This page doesn’t send email automatically yet. Print or save it as a PDF, or open an email draft to send it.</p>
+  </section>
+</main>
+<div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-labelledby="smT">
+  <div class="smTop"><b id="smT">Signature</b><button type="button" id="smX">Cancel</button></div>
+  <div class="step" id="st1">
+    <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next">
+    <label class="lab" for="smL" style="margin-top:12px">Last name</label><input type="text" id="smL" autocomplete="off" enterkeyhint="go">
+    <div class="err" id="smE1" role="alert"></div>
+    <button type="button" class="pri big" id="smGo">Sign →</button>
+  </div>
+  <div class="step" id="st2" hidden>
+    <div class="who"><span>Signing as <b id="smWho"></b></span><button type="button" id="smBack">Edit name</button></div>
+    <p class="smTip">Tip: turn your phone sideways for a wider signing area.</p>
+    <div class="pad"><canvas aria-label="Signature area"></canvas><span class="ln"></span><span class="ph">Sign above the line</span></div>
+    <div class="err" id="smE" role="alert"></div>
+    <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
+  </div>
+</div>
+<button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
+<div id="report"></div>
+<div class="bar"><small id="status">Not saved yet</small><span class="bb"><button type="button" id="clear">Clear form</button><button type="button" class="pri" id="submit">Review &amp; finish</button></span></div>
+
+<script>
+{
+/* Turn on when ready: set to true to include pdsafety@bonnettsenergy.com */
+const SEND_TO_PDSAFETY=false;
+const OTHER="Other";
+const S=[
+{id:"job",t:"Job details",f:[
+ {id:"date",l:"Date",t:"date",req:1},
+ {id:"time",l:"Time (H:M)",t:"radio",row:1,hint:"6:30 = day shift, 18:30 = night shift",o:["6:30","18:30"]},
+ {id:"stars",l:"Stars Site #",t:"text"},
+ {id:"unit",l:"Unit(s) #",t:"text",req:1},
+ {id:"station",l:"Station",t:"text",req:1,def:"GP"},
+ {id:"division",l:"Division",t:"select",req:1,def:"Boreal E-Line (Pumpdown)",o:["Boreal E-Line","Boreal E-Line (Pumpdown)","Well Intel","Boreal Pumping","Silverline Swabbing","Overhead/Sales","Redneckz Wireline"]},
+ {id:"client",l:"Client",t:"text",req:1},
+ {id:"pad",l:"PAD LSD",t:"text",req:1},
+ {id:"crane",l:"Crane Company",t:"text"},
+ {id:"sendUnit",l:"",rl:"Email to unit",t:"checks",o:["Send a copy to the wireline unit email"]},
+ {id:"unitEmail",l:"Wireline Unit Email",t:"email",req:1,show:["sendUnit","*"],hint:"Fills in from the unit number, e.g. borealpd{unit#}@bonnettsenergy.com"},
+ {id:"clientEmail",l:"Client Email (for Safety Documents)",t:"email"}]},
+{id:"general",t:"General safety items discussed at jobsite",f:[
+ {id:"hazards",nopre:["Steam systems – avoid areas where steam clouds are (e.g. low visibility & burns)","Powerline/Utility Stations"],l:"All known site specific hazards have been identified (prior to commencing work/task)",t:"checks",req:1,pre:1,other:1,o:["Pinch points – do not place body parts in these areas","Underfoot conditions are uneven or slippery – mark/flag/avoid these areas","Cords, cables, hoses, tools or equipment are tripping hazards – remove from pathway or avoid stepping over","Designated smoking area","Spotting vehicles – use hand signals as per IRP 12","Ground Stability","Congested work area – avoid striking against objects including overhead while standing from a sitting or knelt position","Elevated surfaces – use 3 point contact when entering or exiting","Overhead loads – do not walk or stand underneath, be aware of swing paths","Rotating equipment – do not enter areas without proper guards","High pressure lines – do not stand near or walk over","Fatigue – adequate rest breaks must be provided","Steam systems – avoid areas where steam clouds are (e.g. low visibility & burns)","Effective Communication","Powerline/Utility Stations"]},
+ {id:"docs",l:"Documentation (e.g. Bonnett’s Procedures, IRP’s, EUB Directives & OH&S)",t:"checks",req:1,other:1,o:["Available electronically on hard drive","Available electronically on flash drive","Available in printed book on unit, rig or trailer","Available on DATS"]},
+ {id:"road",l:"Lease access and/or resource road conditions",hint:"For general awareness for all personnel arriving and/or leaving location",t:"radio",req:1,row:1,o:["Poor","Fair","Good","Excellent"]},
+ {id:"journey",l:"",rl:"Journey hazard assessment",t:"checks",o:["Complete journey hazard risk assessment form"]},
+ {id:"green",l:"New/Green Hand Employee (including younger workers)",t:"checks",o:["Green Hat sticker","Mentor"]},
+ {id:"greenName",l:"New/Green Hand Employee Name",t:"name",show:["green","*"]},
+ {id:"mentorName",l:"Mentor Name",t:"name",show:["green","*"]},
+ {id:"ppe",nopre:["Personal multi sensor Gas monitors (must be used where toxic gases such as H2S, combustibles & oxygen level hazards)","Cleats (if slippery conditions)"],l:"Personal protective equipment (minimum mandatory items as per Bonnett’s PPE Standard)",t:"checks",req:1,pre:1,other:1,o:["Flame resistant outerwear (e.g. coveralls and/or winter parkas/overalls) with a minimum of 2” reflective striping","Protective footwear, fit for purpose (e.g. mud/ice/snow/dry conditions)","Hardhat","Safety glasses (side shields required on prescription safety glasses)","Hand protection (e.g. task specific such as leather/rubber/impact resistant)","Personal multi sensor Gas monitors (must be used where toxic gases such as H2S, combustibles & oxygen level hazards)","Cleats (if slippery conditions)"]},
+ {id:"ppeAdd",l:"Personal protective equipment (additional items, as per Bonnett’s PPE Standard)",t:"checks",other:1,o:["Face shield","Goggles","Hearing protection","Fall protection (harness & lanyard)","Respirator protection (SCBA, SABA or air purifying respirator)","Radiation protection"]},
+ {id:"weather",l:"Weather, visibility (current & forecasted)",t:"radio",req:1,row:1,other:1,o:["Poor","Fair","Good","Excellent"]},
+ {id:"wind",l:"Wind direction (wind coming from)",t:"radio",row:1,o:["North","East","South","West"]},
+ {id:"erp",l:"Wellsite emergency response plan available (from client)",t:"radio",req:1,row:1,o:["Yes","No"]},
+ {id:"muster",l:"Location of muster points",t:"text",req:1},
+ {id:"orient",l:"Wellsite orientation (from client)",t:"checks",pre:1,o:["Employees have received site specific safety orientation"]},
+ {id:"medic",l:"Wellsite safety and/or medic information",t:"text",req:1},
+ {id:"whmis",l:"WHMIS in place (for all hazardous materials on site) – MSDS location",t:"checks",req:1,other:1,o:["Electronically on hard drive","Electronically on flash drive","Printed book on unit/rig/shack","Available on DATS"]},
+ {id:"permits",l:"Permits (work and/or client specific including fire/explosion prevention plan)",t:"checks",pre:1,o:["Safe work permit completed","Fire & explosion prevention obtained/completed"]}]},
+{id:"specific",t:"Specific safety items discussed at jobsite",f:[
+ {id:"jobDesc",l:"Description of job(s) and associated task(s)",t:"textarea",req:1},
+ {id:"training",nopre:["New SOP or JSA required"],l:"Training & procedures",t:"checks",req:1,pre:1,o:["Employees have been adequately trained and hold current proof of training for associated tasks","Review of standard operating procedure (SOP) required","Review of JSA required","New SOP or JSA required"]},
+ {id:"jsa",l:"JSA #",t:"text",req:1,hint:"You can find JSAs in the DATS document library"},
+ {id:"newJsa",l:"Describe new JSA or SOP",t:"textarea",show:["training","New SOP or JSA required"]},
+ {id:"extLoc",l:"Equipment: location(s) of fire extinguisher, first aid kit & eyewash station",t:"text",req:1},
+ {id:"ground",l:"Equipment: grounding & resistance measured",t:"checks",pre:1,o:["Ground clamp(s) for all equipment attached to well","Less than 0.5 ohms"]},
+ {id:"gas",l:"Equipment: personal multi-gas detection",t:"checks",o:["Available, calibrated & bump tested for employees required"]},
+ {id:"posAir",l:"Equipment: positive air shut off",t:"checks",pre:1,o:["Installed and function tested during routine maintenance (minimum)"]},
+ {id:"purge",l:"Equipment: purge system(s)",t:"checks",o:["Purge (when applicable) (including other and/or third party equipment)","Purge resource"]},
+ {id:"purgeRes",l:"Purge resource (e.g. N2, H2O)",t:"text",show:["purge","Purge resource"]},
+ {id:"spacing",l:"Equipment: spacing of equipment/vehicles",t:"checks",pre:1,o:["Spacing as per IRP 20"]},
+ {id:"tag",nopre:["Dollies used with Lubricator"],l:"Equipment: tag line(s) & wheeled dolly(s)",t:"checks",pre:1,o:["Tag lines used when hoisting equipment","Dollies used with Tool String","Dollies used with Lubricator"]},
+ {id:"pce",l:"Pressure control equipment",t:"checks",pre:1,o:["Rated for well pressure/conditions (e.g. “sweet” wells > 3000 psi require flange with 5K gear. “Sweet” wells > 4500 psi require flange with 10K gear)"]},
+ {id:"pressure",l:"Pressure expected at surface",t:"text",req:1}]},
+{id:"equip",t:"Equipment pre-job safety checklist",f:[
+ {id:"aux",l:"Auxiliary equipment",t:"checks",pre:1,o:["All other required tools & equipment have been verified and are in good working order prior to usage"]},
+ {id:"packoff",l:"Pack off, lubricator, ball valve, flow T, purge/pump in sub",t:"checks",pre:1,o:["Visual inspection","New rubber/packing/o-ring","Banding/cert is current"]},
+ {id:"sheaves",l:"Sheaves (all)",t:"checks",pre:1,o:["Visual inspection","Tag/certificate is current"]},
+ {id:"sling",l:"Sling, hanger bar, rig chain, clevis",t:"checks",pre:1,o:["Visual inspection","Tag/certificate is current","Clevis is bolt/nut/pin style"]},
+ {id:"wi",l:"Weight indicator",t:"checks",pre:1,o:["Visual inspection"]}]},
+{id:"explosives",t:"Explosives safety items discussed at jobsite",f:[
+ {id:"blaster",l:"Bonnett’s Blaster in charge on site",t:"name"},
+ {id:"bCert",l:"Blaster Certificate #",t:"text"},
+ {id:"bExp",l:"Blaster Expiry Date",t:"text",hint:"A date, or e.g. “See Blaster”"},
+ {id:"alt",l:"Bonnett’s Alternate Blaster on site",t:"name"},
+ {id:"aCert",l:"Alternate Blaster Certificate #",t:"text"},
+ {id:"aExp",l:"Alternate Blaster Expiry Date",t:"text",hint:"A date, or e.g. “See Blaster”"},
+ {id:"exZone",l:"Workers authorized by blaster to work in the 45 m exclusion zone during arming and/or disarming where immediate rigging of the explosive device in and out of wellbore is required",t:"textarea",hint:"Enter name(s)"},
+ {id:"signage",l:"Perforating signage",t:"checks",pre:1,o:["Posted in appropriate areas (lease entrance/between unit and wellhead)"]},
+ {id:"rf",l:"Radio frequency (RF) monitoring",t:"checks",o:["All devices (e.g. cell phones, wireless home phones, two way radios, GPS, vehicle tracking devices and vehicles equipped with OnStar) are turned off or moved to a safe distance","RF safe detonators used"]},
+ {id:"gens",show:["rf","!RF safe detonators used"],l:"Generators (Bonnett’s, rig company & all others connected to well)",t:"checks",o:["All generators must be turned off and remain off until advised by Blaster"]},
+ {id:"key",l:"Shooting panel safety key",t:"checks",pre:1,o:["Locked in “safe” mode","Located with blaster/employee closest to explosive device"]},
+ {id:"stray",l:"Stray voltage & current (well & rig combined for both AC/DC)",t:"checks",pre:1,o:["Voltage less than 0.25 volts","Current less than 0.2 amps (200 milliamp)"]},
+ {id:"miss",l:"Miss run / job scope change",hint:"All operations must STOP. Procedures for handling live explosive devices must be reviewed.",t:"checks",pre:1,o:["All non-essential personnel clear area","Clear minimum 45 m distance","Must be followed for every explosive run in/out of wellbore including misfires","All explosive devices have been immediately disarmed & returned/stored to their approved storage containers"]},
+ {id:"dis",l:"Disarmed By",t:"signer"},
+ {id:"wit",l:"Witnessed By",t:"signer"}]},
+{id:"attendance",t:"Meeting attendance record",f:[
+ {id:"att",l:"Attendees",t:"att",req:1,hint:"Everyone at the meeting signs. Employees absent from the meeting must read the minutes above and add their name and signature here."}]}];
+
+let lastDay="";const KEY="pjha-draft-v3",frm=document.getElementById("frm");let signers={},atts=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const all=S.flatMap(s=>s.f);
+
+function opt(f,o,type){return `<label class="ck"><input type="${type}" name="${f.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`}
+function nameIn(id){return `<div class="two"><input type="text" name="${id}_first" placeholder="First" autocomplete="off"><input type="text" name="${id}_last" placeholder="Last" autocomplete="off"></div>`}
+function chip(d,empty){if(d&&!d.sig)return `<span><b>${esc(d.first+" "+d.last)}</b><small>Tap to sign</small></span><span class="im">Sign</span>`;return d&&d.sig?`<span><b>${esc(d.first+" "+d.last)}</b><small>Tap to change</small></span><span class="im"><img alt="Signature of ${esc(d.first+" "+d.last)}" src="${d.sig}"></span>`:`<span><b>${empty}</b><small>Tap to add name &amp; signature</small></span><span class="im">Sign</span>`}
+function body(f){
+  const id=f.id;
+  switch(f.t){
+    case "select":return `<select name="${id}" id="${id}"><option value="">Please select</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+    case "textarea":return `<textarea name="${id}" id="${id}"></textarea>`;
+    case "name":return nameIn(id);
+    case "signer":return `<div class="card"><button type="button" class="signer" data-sign="${id}"></button></div>`;
+    case "att":return `<div id="attList"></div><button type="button" class="add" id="addAtt">+ Add signature</button>`;
+    case "checks":case "radio":{
+      const ty=f.t=="radio"?"radio":"checkbox",os=f.other?[...f.o,OTHER]:f.o;
+      return `<div class="opts${f.row?" row":""}">${os.map(o=>opt(f,o,ty)).join("")}</div>`+(f.other?`<div class="sub" data-show="${id}|${OTHER}"><input type="text" name="${id}_other" placeholder="Describe other"></div>`:"");}
+    default:return `<input type="${f.t}" name="${id}" id="${id}"${f.t=="text"?' autocomplete="off"':""}>`;
+  }
+}
+function fld(f){
+  const lab=f.l?`<span class="lab">${esc(f.l)}${f.req?'<b class="rq">*</b>':""}</span>`:"";
+  return `<div class="f" data-id="${f.id}" data-t="${f.t}"${f.req?' data-req="1"':""}${f.show?` data-show="${f.show[0]}|${esc(f.show[1])}"`:""}>${lab}${f.hint?`<p class="hint">${esc(f.hint)}</p>`:""}${body(f)}</div>`;
+}
+frm.innerHTML=S.map((s,i)=>`<section id="${s.id}"><h2><i>${i+1}</i>${esc(s.t)}</h2>${s.f.map(fld).join("")}</section>`).join("");
+document.getElementById("nav").innerHTML=S.map((s,i)=>`<a href="#${s.id}">${i+1}. ${esc(s.t.split(" ")[0])}</a>`).join("");
+
+function paint(){
+  frm.querySelectorAll("[data-sign]").forEach(b=>{const d=signers[b.dataset.sign];b.classList.toggle("has",!!(d&&d.sig));b.innerHTML=chip(d,"Not signed yet")});
+  document.getElementById("attList").innerHTML=atts.map((a,i)=>`<div class="card"><button type="button" class="signer${a.sig?" has":""}" data-att="${i}">${chip(a)}</button><button type="button" class="rm" data-rm="${i}" aria-label="Remove ${esc(a.first)}">Remove</button></div>`).join("");
+}
+const vals=n=>[...frm.querySelectorAll(`[name="${n}"]`)].filter(e=>(e.type!="checkbox"&&e.type!="radio")||e.checked).map(e=>e.value).filter(v=>v!=="");
+function shows(){
+  frm.querySelectorAll("[data-show]").forEach(el=>{const[n,v]=el.dataset.show.split("|");const x=vals(n);el.hidden=v=="*"?!x.length:v[0]=="!"?x.includes(v.slice(1)):!x.includes(v)});
+}
+
+/* signing sheet */
+const dpr=Math.max(1,window.devicePixelRatio||1);
+const $=i=>document.getElementById(i);
+const M=$("sm"),cv=M.querySelector("canvas"),cx=cv.getContext("2d"),smF=$("smF"),smL=$("smL"),smE=$("smE"),smE1=$("smE1"),st1=$("st1"),st2=$("st2");
+let cur=null,on=false,lx=0,ly=0,dirty=false,prev=null;
+function pen(){cx.setTransform(dpr,0,0,dpr,0,0);cx.lineWidth=2.6;cx.lineCap="round";cx.lineJoin="round";cx.strokeStyle="#111";cx.fillStyle="#111"}
+function loadPrev(){cx.clearRect(0,0,cv.width,cv.height);if(!prev)return;const im=new Image();im.onload=()=>{if(dirty)return;const r=cv.getBoundingClientRect(),s=Math.min(r.width*.85/im.width,r.height*.6/im.height,1.6);cx.drawImage(im,(r.width-im.width*s)/2,r.height*.74-im.height*s,im.width*s,im.height*s)};im.src=prev}
+function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;if(!dirty){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);pen();loadPrev();return}let tmp=null;if(cv.width>1){tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=cv.height;tmp.getContext("2d").drawImage(cv,0,0)}
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);if(tmp){const s=Math.min(cv.width/tmp.width,cv.height/tmp.height,1);cx.drawImage(tmp,0,0,tmp.width*s,tmp.height*s)}pen()}
+const smRO=new ResizeObserver(()=>{if(!M.hidden&&!st2.hidden)fit()});smRO.observe(cv);
+function step(n){st1.hidden=n!=1;st2.hidden=n!=2}
+function openSign(c){
+  cur=c;const d=c.kind=="att"?atts[c.i]:signers[c.id];
+  $("smT").textContent=c.kind=="att"?`Attendee ${c.i+1}`:c.title;
+  smF.value=d?d.first:"";smL.value=d?d.last:"";smE.textContent="";smE1.textContent="";
+  prev=d?d.sig:null;dirty=false;
+  M.hidden=false;document.body.classList.add("lock");step(1);
+  if(!d)smF.focus({preventScroll:true});
+}
+function toPad(){
+  const first=smF.value.trim(),last=smL.value.trim();
+  if(!first||!last){smE1.textContent="Enter first and last name.";(first?smL:smF).focus();return}
+  if(document.activeElement)document.activeElement.blur();
+  $("smWho").textContent=first+" "+last;smE.textContent="";step(2);cv.width=1;fit();
+}
+$("smGo").addEventListener("click",toPad);
+[smF,smL].forEach(i=>i.addEventListener("input",()=>smE1.textContent=""));
+smF.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();smL.focus()}});
+smL.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();toPad()}});
+$("smBack").addEventListener("click",()=>{step(1);smE1.textContent=""});
+function closeSign(){M.hidden=true;document.body.classList.remove("lock");cur=null}
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener("pointerdown",e=>{on=true;dirty=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}[lx,ly]=pt(e);cx.beginPath();cx.arc(lx,ly,1.2,0,7);cx.fill();e.preventDefault()});
+cv.addEventListener("pointermove",e=>{if(!on)return;const[x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y;e.preventDefault()});
+["pointerup","pointercancel"].forEach(n=>cv.addEventListener(n,()=>on=false));
+function exportSig(){
+  const w=cv.width,h=cv.height,px=cx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;const p=8*dpr;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w,x1+p);y1=Math.min(h,y1+p);
+  const cw=x1-x0,ch=y1-y0,s=Math.min(1,500/cw,200/ch),o=document.createElement("canvas");o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));
+  o.getContext("2d").drawImage(cv,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL("image/png");
+}
+document.getElementById("smC").addEventListener("click",()=>{prev=null;dirty=false;cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore()});
+document.getElementById("smX").addEventListener("click",closeSign);
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!M.hidden)closeSign()});
+document.getElementById("smS").addEventListener("click",()=>{
+  const first=smF.value.trim(),last=smL.value.trim();
+  if(!first||!last){step(1);smE1.textContent="Enter first and last name.";return}
+  const sig=exportSig();if(!sig){smE.textContent="Please sign in the box.";return}
+  const d={first,last,sig};
+  if(cur.kind=="att"){atts[cur.i]=d;frm.querySelector('.f[data-id="att"]').classList.remove("bad")}else signers[cur.id]=d;
+  closeSign();paint();save();
+});
+frm.addEventListener("click",e=>{
+  const s=e.target.closest("[data-sign]"),a=e.target.closest("[data-att]"),r=e.target.closest("[data-rm]");
+  if(s){const f=all.find(f=>f.id==s.dataset.sign);openSign({kind:"signer",id:f.id,title:f.l})}
+  else if(a)openSign({kind:"att",i:+a.dataset.att});
+  else if(e.target.closest("#addAtt"))openSign({kind:"att",i:atts.length});
+  else if(r){if(r.dataset.arm){atts.splice(+r.dataset.rm,1);paint();save()}else{r.dataset.arm=1;r.textContent="Confirm";setTimeout(()=>{if(r.isConnected){delete r.dataset.arm;r.textContent="Remove"}},3000)}}
+});
+
+/* autosave */
+const status=document.getElementById("status");let t;
+function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else st[e.name]=e.value});return{st,signers,atts,autoEmail,day:today()}}
+function save(){clearTimeout(t);t=setTimeout(()=>{lastDay=today();try{buildReport()}catch(_){}try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status.textContent="Saved on this device "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(_){status.textContent="Can’t save on this device – finish before closing"}},300)}
+function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=v.includes(e.value);else e.value=v})}
+function today(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function defaults(){
+  frm.date.value=today();
+  all.forEach(f=>{if(f.def)frm.querySelector(`[name="${f.id}"]`).value=f.def;if(f.pre)frm.querySelectorAll(`[name="${f.id}"]`).forEach(e=>{if(e.value!==OTHER&&!(f.nopre||[]).includes(e.value))e.checked=true})});
+}
+let autoEmail="";
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+function nextForm(){
+  for(const k in signers)signers[k].sig="";atts.forEach(a=>a.sig="");
+  frm.date.value=today();
+}
+if(saved){restore(saved);if(saved.day!==today()){nextForm();status.textContent="Ready for today – signatures cleared"}else status.textContent="Draft restored"}else defaults();
+const topB=document.getElementById("top");
+window.addEventListener("scroll",()=>{topB.hidden=window.scrollY<600},{passive:true});
+topB.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+lastDay=today();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&frm.date.value&&lastDay!==today()){nextForm();paint();shows();save();status.textContent="New day – date updated, signatures cleared"}});
+shows();paint();
+
+frm.addEventListener("input",e=>{
+  if(e.target.name=="unit"){const m=e.target.value.match(/\d+/),em=frm.unitEmail;if(em.value===""||em.value===autoEmail){autoEmail=m?`borealpd${m[0]}@bonnettsenergy.com`:"";em.value=autoEmail}}
+  e.target.closest(".f")?.classList.remove("bad");shows();save()});
+frm.addEventListener("change",()=>{shows();save()});
+
+/* validate + finish */
+function filled(el){
+  const t=el.dataset.t,id=el.dataset.id;
+  if(t=="checks"||t=="radio")return vals(id).length>0;
+  if(t=="name")return vals(id+"_first").length&&vals(id+"_last").length;
+  if(t=="att")return atts.length>0&&atts.every(a=>a.sig);
+  return vals(id).length>0;
+}
+function validate(){
+  let first=null;frm.querySelectorAll(".err").forEach(e=>e.remove());
+  frm.querySelectorAll(".f[data-req]").forEach(el=>{
+    if(el.closest("[hidden]"))return;
+    const ok=filled(el);el.classList.toggle("bad",!ok);
+    if(!ok){el.insertAdjacentHTML("beforeend",`<div class="err">${el.dataset.t=="att"?(atts.length?"Every attendee needs to sign – or remove anyone who isn’t here":"Add at least one signature"):"This field is required"}</div>`);first=first||el}
+  });
+  frm.querySelectorAll("input[type=email]").forEach(e=>{if(e.value&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value)){const el=e.closest(".f");el.classList.add("bad");el.insertAdjacentHTML("beforeend",'<div class="err">Check this email address</div>');first=first||el}});
+  return first;
+}
+function label(f){return f.l||f.rl||(f.o&&f.o[0])||f.id}
+function text(){
+  const L=[];S.forEach((s,i)=>{L.push("",`${i+1}. ${s.t.toUpperCase()}`);s.f.forEach(f=>{
+    if(f.t=="att"){atts.forEach((a,n)=>L.push(`Attendee ${n+1}: ${a.first} ${a.last}${a.sig?" (signed)":" (not signed)"}`));return}
+    if(f.t=="signer"){const d=signers[f.id];if(d)L.push(`${f.l}: ${d.first} ${d.last}${d.sig?" (signed)":" (not signed)"}`);return}
+    const w=frm.querySelector(`.f[data-id="${f.id}"]`);if(w&&w.closest("[hidden]"))return;
+    let v;if(f.t=="name")v=`${vals(f.id+"_first")} ${vals(f.id+"_last")}`.trim();else{v=vals(f.id).map(x=>x==OTHER?"Other: "+(vals(f.id+"_other")[0]||""):x).join("; ")}
+    if(v)L.push(`${label(f)}: ${v}`)})});
+  return "BONNETT’S PRE-JOB HAZARD ASSESSMENT & SAFETY MEETING (WIRELINE)"+L.join("\n");
+}
+function fv(f){
+  const w=frm.querySelector(`.f[data-id="${f.id}"]`);if(w&&w.closest("[hidden]"))return null;
+  if(f.t=="name")return `${vals(f.id+"_first")} ${vals(f.id+"_last")}`.trim();
+  const v=vals(f.id).map(x=>x==OTHER?"Other: "+(vals(f.id+"_other")[0]||""):x);
+  return f.t=="checks"?v:v.join(", ");
+}
+const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`};
+function sigBox(d,role){return d?`<div><img alt="" src="${d.sig||"data:image/gif;base64,R0lGODlhAQABAAAAACw="}"><span>${esc(d.first+" "+d.last)}</span>${role?`<em>${esc(role)}</em>`:""}</div>`:`<div><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>&nbsp;</span>${role?`<em>${esc(role)} – not signed</em>`:""}</div>`}
+function buildReport(){
+  const g=id=>{const f=all.find(f=>f.id==id),v=fv(f);return f.t=="date"?fmtD(v):v||""};
+  const job=[["Date","date"],["Time","time"],["Unit(s) #","unit"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
+  let kv="<table class=kv>";for(let i=0;i<job.length;i+=5)kv+="<tr>"+job.slice(i,i+5).map(([l,id])=>`<td><b>${l}</b>${esc(g(id))}</td>`).join("")+"</tr>";kv+="</table>";
+  let cols="";
+  S.slice(1,5).forEach((s,k)=>{
+    cols+=`<h2><i>${k+2}</i>${esc(s.t)}</h2>`;
+    s.f.forEach(f=>{const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return;
+      let val=f.t=="date"?fmtD(v):v;
+      cols+=`<div class="it"><b>${esc(label(f))}${Array.isArray(val)?"":":"}</b> ${Array.isArray(val)?`<ul>${val.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:esc(val)}</div>`});
+  });
+  const ex=S[4];let exTxt="";
+  ex.f.filter(f=>f.t!="signer").forEach(f=>{const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return;const val=f.t=="date"?fmtD(v):v;
+    exTxt+=`<div class="it"><b>${esc(label(f))}${Array.isArray(val)?"":":"}</b> ${Array.isArray(val)?`<ul>${val.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:esc(val)}</div>`});
+  cols=cols.split(`<h2><i>5</i>`)[0]+`<h2><i>5</i>${esc(ex.t)}</h2>`+exTxt+`<div class="sg two">${sigBox(signers.dis,"Disarmed by")}${sigBox(signers.wit,"Witnessed by")}</div>`;
+  const now=new Date();
+  document.getElementById("report").innerHTML=`<div class="rh"><img alt="Boreal E-line Pump Down" src="${document.querySelector(".logo").src}"><div><h1>Bonnett’s Pre-Job Hazard Assessment &amp; Safety Meeting (Wireline)</h1><p>${esc(g("client"))}${g("pad")?" · "+esc(g("pad")):""}${g("date")?" · "+esc(g("date")):""}</p></div></div>${kv}<div class="cols">${cols}</div><h2><i>6</i>Meeting attendance record</h2><p class="full">Employees absent from the meeting must read the minutes above and record their name below.</p><div class="sg">${atts.map((a,n)=>sigBox(a,"Attendee "+(n+1))).join("")}</div><p class="foot">Generated ${esc([now.getDate(),now.getMonth()+1].map(n=>String(n).padStart(2,"0")).join("/")+"/"+now.getFullYear())} ${esc(now.toTimeString().slice(0,5))}</p>`;
+}
+window.addEventListener("beforeprint",buildReport);
+buildReport();
+const done=document.getElementById("done");
+document.getElementById("submit").addEventListener("click",()=>{
+  const bad=validate();
+  if(bad){done.hidden=true;bad.scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Some required fields are missing";return}
+  const to=[vals("sendUnit").length?vals("unitEmail")[0]:"",vals("clientEmail")[0],SEND_TO_PDSAFETY?"pdsafety@bonnettsenergy.com":""].filter(Boolean);
+  document.getElementById("to").textContent=to.length?to.join(", "):"No email addresses entered";
+  const subj=`PJHA – ${vals("client")[0]||""} ${vals("pad")[0]||""} – ${vals("date")[0]||""}`;
+  document.getElementById("mailto").href=`mailto:${to.join(",")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text())}`;
+  done.hidden=false;done.scrollIntoView({behavior:"smooth"});
+});
+const msg=document.getElementById("msg");
+document.getElementById("print").addEventListener("click",()=>{buildReport();try{window.print()}catch(_){msg.textContent="Printing is blocked in this preview. Open the form from its hosted link to print or save a PDF."}});
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text());msg.textContent="Copied the form as text."}catch(_){msg.textContent="Couldn’t copy here – select and copy from an email draft instead."}});
+function tidy(msg){frm.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));frm.querySelectorAll(".err").forEach(e=>e.remove());paint();shows();save();done.hidden=true;status.textContent=msg;window.scrollTo({top:0})}
+document.getElementById("new").addEventListener("click",()=>{nextForm();tidy("Next form ready – answers kept, signatures cleared")});
+const cb=document.getElementById("clear");let arm=false;
+cb.addEventListener("click",()=>{
+  if(!arm){arm=true;cb.textContent="Tap again to clear";cb.style.borderColor="var(--bad)";setTimeout(()=>{arm=false;cb.textContent="Clear form";cb.style.borderColor=""},4000);return}
+  arm=false;cb.textContent="Clear form";cb.style.borderColor="";
+  try{localStorage.removeItem(KEY)}catch(_){}
+  frm.reset();signers={};atts=[];autoEmail="";defaults();tidy("Form cleared");
+});
+}
+</script>
+</body>
+</html>
