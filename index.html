@@ -159,7 +159,8 @@ const S=[
  {id:"date",l:"Date",t:"date",req:1},
  {id:"time",l:"Time (H:M)",t:"radio",row:1,hint:"6:30 = day shift, 18:30 = night shift",o:["6:30","18:30"]},
  {id:"stars",l:"Stars Site #",t:"text"},
- {id:"unit",l:"Unit(s) #",t:"text",req:1},
+ {id:"unit",l:"Unit #1",t:"text",req:1,hint:"The unit email is made from this number"},
+ {id:"unit2",l:"Unit #2 (if applicable)",t:"text"},
  {id:"station",l:"Station",t:"text",req:1,def:"GP"},
  {id:"division",l:"Division",t:"select",req:1,def:"Boreal E-Line (Pumpdown)",o:["Boreal E-Line","Boreal E-Line (Pumpdown)","Well Intel","Boreal Pumping","Silverline Swabbing","Overhead/Sales","Redneckz Wireline"]},
  {id:"client",l:"Client",t:"text",req:1},
@@ -390,8 +391,8 @@ function fv(f){
 const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`};
 function sigBox(d,role){return d?`<div><img alt="" src="${d.sig||"data:image/gif;base64,R0lGODlhAQABAAAAACw="}"><span>${esc(d.first+" "+d.last)}</span>${role?`<em>${esc(role)}</em>`:""}</div>`:`<div><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>&nbsp;</span>${role?`<em>${esc(role)} – not signed</em>`:""}</div>`}
 function buildReport(){
-  const g=id=>{const f=all.find(f=>f.id==id),v=fv(f);return f.t=="date"?fmtD(v):v||""};
-  const job=[["Date","date"],["Time","time"],["Unit(s) #","unit"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
+  const g=id=>{if(id=="units")return[fv(all.find(f=>f.id=="unit")),fv(all.find(f=>f.id=="unit2"))].filter(Boolean).join(" / ");const f=all.find(f=>f.id==id),v=fv(f);return f.t=="date"?fmtD(v):v||""};
+  const job=[["Date","date"],["Time","time"],["Unit(s) #","units"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
   let kv="<table class=kv>";for(let i=0;i<job.length;i+=5)kv+="<tr>"+job.slice(i,i+5).map(([l,id])=>`<td><b>${l}</b>${esc(g(id))}</td>`).join("")+"</tr>";kv+="</table>";
   let cols="";
   S.slice(1,5).forEach((s,k)=>{
