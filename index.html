@@ -453,24 +453,129 @@ window.addEventListener("beforeprint",buildReport);
 try{document.fonts.ready.then(()=>buildReport())}catch(_){}
 buildReport();
 
-/* PDF + submit */
-const LIBS=[["html2canvas","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"],["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"]];
-function loadJs(name,u){return new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement("script");s.src=u;s.onload=()=>window[name]?ok():no(new Error("PDF tools didn’t load"));s.onerror=()=>{s.remove();no(new Error("Couldn’t load the PDF tools – check your signal and try again"))};document.head.appendChild(s)})}
-async function makePdf(){
-  for(const[n,u]of LIBS)await loadJs(n,u);
-  try{await document.fonts.ready}catch(_){}
-  const tmp=document.createElement("div");tmp.innerHTML=reportHTML();const pages=[...tmp.children];
-  const st=document.createElement("div");st.className="stage";document.body.appendChild(st);
-  try{
-    const pdf=new window.jspdf.jsPDF({unit:"pt",format:"letter",compress:true});
-    for(let i=0;i<pages.length;i++){
-      st.innerHTML="";const wrap=document.createElement("div");wrap.className="rp";wrap.appendChild(pages[i]);st.appendChild(wrap);
-      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",logging:false,width:816,height:1056,windowWidth:816,windowHeight:1056,scrollX:0,scrollY:0,x:0,y:0});
-      if(i)pdf.addPage("letter","p");pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,612,792,undefined,"FAST");
+/* ---------- Native PDF writer (no downloads needed) ---------- */
+const FW_H=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],FW_B=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const CP={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+function enc(s){let o="";for(const ch of String(s)){const u=ch.codePointAt(0);o+=String.fromCharCode(u<128||(u>=160&&u<256)?u:CP[u]||(u==0x2212?45:u==0x2265?62:u==0x2264?60:63))}return o}
+function tw(s,b,sz){const t=b?FW_B:FW_H,e=enc(s);let w=0;for(let i=0;i<e.length;i++)w+=t[e.charCodeAt(i)]||556;return w*sz/1000}
+function pstr(e){return "("+e.replace(/[\\()]/g,"\\$&").replace(/\r/g,"").replace(/[\x80-\xff]/g,c=>"\\"+c.charCodeAt(0).toString(8).padStart(3,"0"))+")"}
+const PW=612,PH=792,MX=30,MT=28,MB=40,WW=PW-2*MX,CHH=PH-MT-MB,CG=16,CWW=(WW-CG)/2;
+const C_OR=[1,.42,.1],C_ORT=[.76,.31,.05],C_INK=[0,0,0],C_GR=[.33,.33,.33],C_LN=[.73,.73,.73];
+const FS=8,LH=10.6;
+/* rich text wrap: runs [{t,b}] -> lines of [{t,b,x}] */
+function wrap(runs,maxW,sz){
+  const lines=[[]];let x=0;
+  const nl=()=>{const L=lines[lines.length-1];while(L.length&&/^\s+$/.test(L[L.length-1].t))L.pop();lines.push([]);x=0};
+  for(const r of runs){
+    const parts=String(r.t).replace(/\r/g,"").split(/(\n| +)/);
+    for(let p of parts){
+      if(!p)continue;if(p=="\n"){nl();continue}
+      if(/^ +$/.test(p)){if(x>0){lines[lines.length-1].push({t:" ",b:r.b,x});x+=tw(" ",r.b,sz)}continue}
+      let pw=tw(p,r.b,sz);
+      if(x+pw>maxW&&x>0)nl();
+      while(pw>maxW){let k=p.length;while(k>1&&tw(p.slice(0,k),r.b,sz)>maxW)k--;lines[lines.length-1].push({t:p.slice(0,k),b:r.b,x});nl();p=p.slice(k);pw=tw(p,r.b,sz)}
+      lines[lines.length-1].push({t:p,b:r.b,x});x+=pw;
     }
-    return pdf;
-  }finally{st.remove()}
+  }
+  const L=lines[lines.length-1];while(L.length&&/^\s+$/.test(L[L.length-1].t))L.pop();
+  return lines;
 }
+/* drawing ops, y measured from top of page */
+function Ops(){this.s=""}
+Ops.prototype={
+  col(c,stroke){this.s+=c.map(v=>+v.toFixed(3)).join(" ")+(stroke?" RG\n":" rg\n");return this},
+  text(t,x,y,sz,b,c){this.col(c||C_INK);this.s+=`BT /${b?"F2":"F1"} ${sz} Tf 1 0 0 1 ${x.toFixed(2)} ${(PH-y).toFixed(2)} Tm ${pstr(enc(t))} Tj ET\n`;return this},
+  lines(L,x,y,sz,lh,c){L.forEach((ln,i)=>ln.forEach(w=>{if(w.t!=" ")this.text(w.t,x+w.x,y+sz*.8+i*lh,sz,w.b,c)}));return this},
+  line(x1,y1,x2,y2,c,lw){this.col(c,1);this.s+=`${lw} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S\n`;return this},
+  rect(x,y,w,h,c,lw){this.col(c,1);this.s+=`${lw} w ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S\n`;return this},
+  check(x,y){this.col(C_ORT,1);const Y=v=>(PH-v).toFixed(2);this.s+=`1.2 w 1 J 1 j ${(x+.5).toFixed(2)} ${Y(y-3)} m ${(x+2.8).toFixed(2)} ${Y(y-.6)} l ${(x+7).toFixed(2)} ${Y(y-6.6)} l S 0 J 0 j\n`;return this},
+  img(name,x,y,w,h){this.s+=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(PH-y-h).toFixed(2)} cm /${name} Do Q\n`;return this}
+};
+function toJpeg(src){return new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth||1;c.height=im.naturalHeight||1;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);ok({w:c.width,h:c.height,data:atob(c.toDataURL("image/jpeg",.92).split(",")[1])})};im.onerror=()=>ok(null);im.src=src})}
+/* ---- blocks: each make(w) -> {h, draw(o,x,y)} ---- */
+function bText(runs,opt={}){const sz=opt.sz||FS,lh=opt.lh||LH,c=opt.c;return w=>{const L=wrap(runs,w,sz);return{h:L.length*lh,draw:(o,x,y)=>o.lines(L,x,y,sz,lh,c)}}}
+function bItem(f){
+  const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return null;
+  const val=f.t=="date"?fmtD(v):v,lab=label(f).replace(/[:\s]+$/,"");
+  if(!Array.isArray(val))return bText([{t:lab+": ",b:1},{t:val,b:0}]);
+  return w=>{
+    const H=wrap([{t:lab,b:1}],w,FS);const rows=val.map(t=>wrap([{t,b:0}],w-11,FS));
+    const h=H.length*LH+1.5+rows.reduce((a,r)=>a+r.length*LH+1,0);
+    return{h,draw:(o,x,y)=>{o.lines(H,x,y,FS,LH);let yy=y+H.length*LH+1.5;rows.forEach(r=>{o.check(x,yy+FS*.8);o.lines(r,x+11,yy,FS,LH);yy+=r.length*LH+1})}};
+  };
+}
+function bHead(n,t){return w=>{const L=wrap([{t,b:1}],w-14,10);const h=L.length*12.5+6;return{h,draw:(o,x,y)=>{o.text(String(n),x,y+8.5,10,1,C_ORT);o.lines(L,x+12,y,10,12.5);o.line(x,y+h-3,x+w,y+h-3,C_OR,1.5)}}}}
+function stack(parts){parts=parts.filter(Boolean);return w=>{const m=parts.map(p=>p(w));return{h:m.reduce((a,b)=>a+b.h,0),draw:(o,x,y)=>{let yy=y;m.forEach(b=>{b.draw(o,x,yy);yy+=b.h})}}}}
+function bSigs(list,per,imgs){return w=>{const g=8,bw=(w-g*(per-1))/per,bh=50;return{h:bh,draw:(o,x,y)=>list.forEach((s,i)=>{const bx=x+i*(bw+g);o.rect(bx,y,bw,bh,C_LN,.6);const im=s.d&&s.d.sig&&imgs[s.key];
+  if(im){const ih=24,iw=Math.min(bw-10,ih*im.w/im.h),ihh=iw*im.h/im.w;o.img(s.key,bx+(bw-iw)/2,y+3+(ih-ihh)/2,iw,ihh)}
+  o.line(bx+5,y+29,bx+bw-5,y+29,[.55,.55,.55],.5);
+  const nm=s.d?(s.d.first+" "+s.d.last):"";let t=nm;while(t&&tw(t,0,8)>bw-10)t=t.slice(0,-1);if(t)o.text(t,bx+5,y+38.5,8,0);
+  o.text(s.role+(s.d&&s.d.sig?"":" - not signed"),bx+5,y+46.5,6.5,0,C_GR)})}}}
+function bJob(){return w=>{
+  const job=[["Date","date"],["Time","time"],["Unit(s) #","units"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
+  const cw=w/5,rows=[job.slice(0,5),job.slice(5)].map(r=>r.map(([l,id])=>({l,L:wrap([{t:gv(id),b:0}],cw-9,8)})));
+  const rh=rows.map(r=>Math.max(...r.map(c=>c.L.length||1))*LH+14);
+  return{h:rh[0]+rh[1],draw:(o,x,y)=>{let yy=y;rows.forEach((r,ri)=>{for(let i=0;i<5;i++){o.rect(x+i*cw,yy,cw,rh[ri],C_LN,.6);const c=r[i];if(c){o.text(c.l,x+i*cw+4.5,yy+8.5,6.5,1,C_GR);o.lines(c.L,x+i*cw+4.5,yy+11,8,LH)}}yy+=rh[ri]})}};
+}}
+function bTop(logo){return w=>{const lw=66,lh2=logo?lw*logo.h/logo.w:0,tx=lw+12;const T=wrap([{t:"Bonnett’s Pre-Job Hazard Assessment & Safety Meeting (Wireline)",b:1}],w-tx,15);const sub=[gv("client"),gv("pad"),gv("date")].filter(Boolean).join("  ·  ");
+  const th=T.length*17+(sub?12:0),h=Math.max(lh2,th)+8;
+  return{h:h+4,draw:(o,x,y)=>{if(logo)o.img("Logo",x,y+(h-8-lh2)/2,lw,lh2);const ty=y+(h-8-th)/2;o.lines(T,x+tx,ty,15,17);if(sub)o.text(sub,x+tx,ty+T.length*17+8,8,0,C_GR);o.line(x,y+h,x+w,y+h,C_OR,2.2)}};
+}}
+function pdfBlocks(imgs){
+  const B=[],F=m=>m&&B.push({k:"f",m}),Cc=m=>m&&B.push({k:"c",m});
+  F(bTop(imgs.Logo));F(bJob());
+  S.slice(1,5).forEach((s,k)=>{
+    const items=s.f.filter(f=>f.t!="signer").map(bItem).filter(Boolean);
+    if(k==3)items.push(bSigs([{key:"SigDis",d:signers.dis,role:"Disarmed by"},{key:"SigWit",d:signers.wit,role:"Witnessed by"}],2,imgs));
+    const hd=bHead(k+2,s.t);
+    Cc(items.length?stack([hd,items[0]]):hd);items.slice(1).forEach(Cc);
+  });
+  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(bSigs(atts.slice(i,i+4).map((a,n)=>({key:"SigA"+(i+n),d:a,role:"Attendee "+(i+n+1)})),4,imgs));
+  F(stack([bHead(6,"Meeting attendance record"),bText([{t:"Employees absent from the meeting must read the minutes above and record their name below.",b:0}],{c:C_GR}),w=>({h:5,draw(){}}),rows[0]]));
+  rows.slice(1).forEach(F);
+  return B;
+}
+function pdfLayout(B){
+  const GAPB=6;B.forEach(b=>{b.r=b.m(b.k=="f"?WW:CWW);b.ht=b.r.h+GAPB});
+  const fillC=(run,L)=>{const c=[[],[]];let n=0,acc=0;for(const b of run){if(acc+b.ht>L&&c[n].length){n++;acc=0}if(n>1)break;c[n].push(b);acc+=b.ht}return c};
+  const pages=[[]];let y=0;const P=()=>pages[pages.length-1];
+  for(let i=0;i<B.length;){
+    const b=B[i];
+    if(b.k=="f"){if(y+b.ht>CHH&&y>0){pages.push([]);y=0}P().push({b,x:0,y});y+=b.ht;i++;continue}
+    let run=[];while(i<B.length&&B[i].k=="c")run.push(B[i++]);
+    while(run.length){
+      let av=CHH-y;if(av<60){pages.push([]);y=0;av=CHH}
+      const t=fillC(run,av);let L=av;
+      if(t[0].length+t[1].length==run.length){let lo=Math.max(...run.map(b=>b.ht)),hi=Math.ceil(av);while(lo<hi){const mid=(lo+hi)>>1,f=fillC(run,mid);if(f[0].length+f[1].length==run.length)hi=mid;else lo=mid+1}L=lo}
+      const cols=fillC(run,L);let hm=0;
+      cols.forEach((col,ci)=>{let cy=y;col.forEach(bb=>{P().push({b:bb,x:ci?CWW+CG:0,y:cy});cy+=bb.ht});hm=Math.max(hm,cy-y)});
+      if(cols[1].length)P().push({vr:1,y,h:hm-GAPB});
+      run=run.slice(cols[0].length+cols[1].length);y+=hm;if(run.length){pages.push([]);y=0}
+    }
+  }
+  return pages;
+}
+async function makePdf(){
+  const imgs={};const jobs=[["Logo",document.querySelector(".logo").src],["SigDis",signers.dis&&signers.dis.sig],["SigWit",signers.wit&&signers.wit.sig],...atts.map((a,i)=>["SigA"+i,a.sig])];
+  for(const[k,src]of jobs){const j=await toJpeg(src);if(j)imgs[k]=j}
+  const pages=pdfLayout(pdfBlocks(imgs)),n=pages.length,foot="Bonnett’s PJHA"+[gv("client"),gv("pad"),gv("date")].filter(Boolean).map(s=>"  ·  "+s).join("");
+  const streams=pages.map((p,i)=>{const o=new Ops();p.forEach(it=>{if(it.vr)o.line(MX+CWW+CG/2,MT+it.y,MX+CWW+CG/2,MT+it.y+it.h,[.86,.86,.86],.6);else it.b.r.draw(o,MX+it.x,MT+it.y)});
+    o.line(MX,PH-30,PW-MX,PH-30,[.86,.86,.86],.5);o.text(foot,MX,PH-21,6.5,0,C_GR);const pg=`Page ${i+1} of ${n}`;o.text(pg,PW-MX-tw(pg,0,6.5),PH-21,6.5,0,C_GR);return o.s});
+  // assemble file
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const cat=add(""),pagesId=add("");
+  const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const xo=Object.entries(imgs).map(([k,im])=>`/${k} ${add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n${im.data}\nendstream`)} 0 R`).join(" ");
+  const res=`<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo} >> >>`;
+  const kids=streams.map(s=>{const c=add(`<< /Length ${s.length} >>\nstream\n${s}endstream`);return add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources ${res} /Contents ${c} 0 R >>`)});
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pagesId} 0 R >>`;objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const info=add(`<< /Title ${pstr(enc("PJHA "+[gv("client"),gv("pad"),gv("date")].filter(Boolean).join(" - ")))} /Producer (Boreal PJHA form) >>`);
+  let out="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const off=[];
+  objs.forEach((s,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
+  const xref=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return{bin:out,b64:btoa(out),pages:n};
+}
+
 function fname(){return("PJHA "+[gv("date").split("/").reverse().join("-"),gv("client"),gv("pad")].filter(Boolean).join(" ")).replace(/[^\w.\- ]+/g,"_").slice(0,110)+".pdf"}
 const done=document.getElementById("done"),msg=document.getElementById("msg"),busy=document.getElementById("busy"),sb=document.getElementById("submit");
 let lastPdf=null,sentSnap=null,resendArm=false;
@@ -488,7 +593,7 @@ sb.addEventListener("click",async()=>{
     if(!SUBMIT_URL){T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
     else{
       setBusy("Sending…","Keep this screen open");
-      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.output("datauristring").split(",")[1],unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
+      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
@@ -498,7 +603,7 @@ sb.addEventListener("click",async()=>{
     T.textContent="Not sent";msg.textContent=(e&&e.message?e.message:"Something went wrong")+". Your form is saved on this device – tap Submit to try again."+(lastPdf?" You can also download the PDF below.":"");
   }finally{setBusy("");sb.disabled=false;document.getElementById("dl").hidden=!lastPdf;done.hidden=false;done.scrollIntoView({behavior:"smooth"})}
 });
-document.getElementById("dl").addEventListener("click",()=>{try{lastPdf&&lastPdf.save(fname())}catch(_){msg.textContent="Download is blocked in this preview – it works on the live site."}});
+document.getElementById("dl").addEventListener("click",()=>{try{if(!lastPdf)return;const u8=Uint8Array.from(lastPdf.bin,c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"})),a=document.createElement("a");a.href=url;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}catch(_){msg.textContent="Download is blocked in this preview – it works on the live site."}});
 document.getElementById("print").addEventListener("click",()=>{buildReport();try{window.print()}catch(_){msg.textContent="Printing is blocked in this preview – it works on the live site."}});
 function tidy(msg){frm.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));frm.querySelectorAll(".err").forEach(e=>e.remove());paint();shows();save();done.hidden=true;status.textContent=msg;window.scrollTo({top:0})}
 document.getElementById("new").addEventListener("click",()=>{nextForm();tidy("Next form ready – answers kept, signatures cleared")});
