@@ -411,13 +411,13 @@ function blocks(){
   F(kv+"</table>");
   S.slice(1,5).forEach((s,k)=>{
     const items=s.f.filter(f=>f.t!="signer").map(itemHTML).filter(Boolean);
-    if(k==3)items.push(`<div class="sg two">${sigBox(signers.dis,"Disarmed by")}${sigBox(signers.wit,"Witnessed by")}</div>`);
-    const hd=`<h2><i>${k+2}</i>${esc(s.t)}</h2>`;
+    if(k==3){const sg=[[signers.dis,"Disarmed by"],[signers.wit,"Witnessed by"]].filter(([d])=>d&&d.sig);if(sg.length)items.push(`<div class="sg two">${sg.map(([d,r])=>sigBox(d,r)).join("")}</div>`)}
+    const hd=`<h2>${esc(s.t)}</h2>`;
     if(!items.length){C(hd);return}
     C(hd+items[0]);items.slice(1).forEach(C);
   });
   const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(`<div class="sg">${atts.slice(i,i+4).map((a,n)=>sigBox(a,"Attendee "+(i+n+1))).join("")}</div>`);
-  F(`<h2><i>6</i>Meeting attendance record</h2><p class="note">Employees absent from the meeting must read the minutes above and record their name below.</p>${rows[0]||""}`);
+  F(`<h2>Meeting attendance record</h2><p class="note">Employees absent from the meeting must read the minutes above and record their name below.</p>${rows[0]||""}`);
   rows.slice(1).forEach(F);
   return B;
 }
@@ -504,7 +504,7 @@ function bItem(f){
     return{h,draw:(o,x,y)=>{o.lines(H,x,y,FS,LH);let yy=y+H.length*LH+1.5;rows.forEach(r=>{o.check(x,yy+FS*.8);o.lines(r,x+11,yy,FS,LH);yy+=r.length*LH+1})}};
   };
 }
-function bHead(n,t){return w=>{const L=wrap([{t,b:1}],w-14,10);const h=L.length*12.5+6;return{h,draw:(o,x,y)=>{o.text(String(n),x,y+8.5,10,1,C_ORT);o.lines(L,x+12,y,10,12.5);o.line(x,y+h-3,x+w,y+h-3,C_OR,1.5)}}}}
+function bHead(n,t){return w=>{const L=wrap([{t,b:1}],w,10);const h=L.length*12.5+6;return{h,draw:(o,x,y)=>{o.lines(L,x,y,10,12.5);o.line(x,y+h-3,x+w,y+h-3,C_OR,1.5)}}}}
 function stack(parts){parts=parts.filter(Boolean);return w=>{const m=parts.map(p=>p(w));return{h:m.reduce((a,b)=>a+b.h,0),draw:(o,x,y)=>{let yy=y;m.forEach(b=>{b.draw(o,x,yy);yy+=b.h})}}}}
 function bSigs(list,per,imgs){return w=>{const g=8,bw=(w-g*(per-1))/per,bh=50;return{h:bh,draw:(o,x,y)=>list.forEach((s,i)=>{const bx=x+i*(bw+g);o.rect(bx,y,bw,bh,C_LN,.6);const im=s.d&&s.d.sig&&imgs[s.key];
   if(im){const ih=24,iw=Math.min(bw-10,ih*im.w/im.h),ihh=iw*im.h/im.w;o.img(s.key,bx+(bw-iw)/2,y+3+(ih-ihh)/2,iw,ihh)}
@@ -526,7 +526,7 @@ function pdfBlocks(imgs){
   F(bTop(imgs.Logo));F(bJob());
   S.slice(1,5).forEach((s,k)=>{
     const items=s.f.filter(f=>f.t!="signer").map(bItem).filter(Boolean);
-    if(k==3)items.push(bSigs([{key:"SigDis",d:signers.dis,role:"Disarmed by"},{key:"SigWit",d:signers.wit,role:"Witnessed by"}],2,imgs));
+    if(k==3){const sg=[{key:"SigDis",d:signers.dis,role:"Disarmed by"},{key:"SigWit",d:signers.wit,role:"Witnessed by"}].filter(s=>s.d&&s.d.sig);if(sg.length)items.push(bSigs(sg,2,imgs))}
     const hd=bHead(k+2,s.t);
     Cc(items.length?stack([hd,items[0]]):hd);items.slice(1).forEach(Cc);
   });
