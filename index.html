@@ -79,32 +79,40 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
 [hidden]{display:none!important}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
 #report{display:none}
-@page{size:letter;margin:.4in .45in}
+#measure{position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+.stage{position:fixed;inset:0;overflow:hidden;z-index:55;background:#fff}.stage>div{position:absolute;left:0;top:0;width:816px}
+#busy{position:fixed;inset:0;z-index:60;background:var(--card);display:grid;place-items:center;text-align:center;padding:24px;font:600 18px Barlow,system-ui,sans-serif}
+#busy small{display:block;font-weight:500;color:var(--mut);font-size:14px;margin-top:6px}
+.rp{font:10.5px/1.3 Barlow,Arial,sans-serif;color:#000;background:#fff;text-align:left}
+.rp .pg{width:816px;height:1056px;padding:36px 40px 0;position:relative;background:#fff;overflow:hidden;box-sizing:border-box}
+.rp .pc{position:relative;height:968px}
+.rp .bk{position:absolute;padding-bottom:6px}
+.rp .vr{position:absolute;border-left:1px solid #ddd}
+.rp .pf{position:absolute;left:40px;right:40px;bottom:24px;font-size:8.5px;color:#666;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:3px}
+.rp .rh{display:flex;gap:16px;align-items:center;border-bottom:3px solid #ff6b1a;padding-bottom:7px}
+.rp .rh img{width:92px;height:67px}.rp .rh h1{font:700 21px/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0;color:#000}
+.rp .rh p{margin:3px 0 0;font-size:10px;color:#444}
+.rp .kv{width:100%;border-collapse:collapse}
+.rp .kv td{border:1px solid #bbb;padding:2px 6px;vertical-align:top;width:20%;font-size:10.5px}
+.rp .kv td b{display:block;font-size:8.5px;color:#555;font-weight:600}
+.rp h2{font:700 13px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:2px 0 3px;padding-bottom:1px;border-bottom:2px solid #ff6b1a;color:#000;display:block}
+.rp h2 i{font-style:normal;color:#c24e0c;margin-right:5px}
+.rp .it b{font-weight:600}
+.rp .it ul{margin:0;padding:0;list-style:none}
+.rp .it li{padding-left:12px;text-indent:-12px}.rp .it li::before{content:"✓ ";color:#c24e0c;font-weight:700}
+.rp .note{margin:0 0 5px;font-size:10px;color:#333}
+.rp .sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+.rp .sg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rp .sg div{border:1px solid #bbb;border-radius:3px;padding:3px 6px}
+.rp .sg img{display:block;height:36px;max-width:100%;object-fit:contain;margin:0 auto}
+.rp .sg span{display:block;border-top:1px solid #999;font-size:10px;padding-top:1px}
+.rp .sg em{font-style:normal;color:#555;font-size:8.5px}
+@page{size:letter;margin:0}
 @media print{
-body{background:#fff!important;color:#000;padding:0;font:8pt/1.28 Barlow,Arial,sans-serif}
+html,body{background:#fff!important;padding:0!important;margin:0!important}
 body>*:not(#report){display:none!important}
-#report{display:block;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rh{display:flex;gap:14px;align-items:center;border-bottom:2.5px solid #ff6b1a;padding-bottom:6px;margin-bottom:6px}
-.rh img{width:92px}.rh h1{font:700 16pt/1.05 "Barlow Condensed",Arial Narrow,sans-serif;margin:0}
-.rh p{margin:2px 0 0;font-size:7.5pt;color:#444}
-.kv{width:100%;border-collapse:collapse;margin-bottom:6px}
-.kv td{border:1px solid #bbb;padding:2px 5px;vertical-align:top}
-.kv td b{display:block;font-size:6.5pt;color:#555;font-weight:600;text-transform:none}
-.cols{column-count:2;column-gap:16px;column-rule:1px solid #ddd}
-#report h2{font:700 9.5pt "Barlow Condensed",Arial Narrow,sans-serif;margin:6px 0 3px;padding-bottom:1px;border-bottom:1.5px solid #ff6b1a;break-after:avoid;display:block}
-#report h2 i{font-style:normal;color:#c24e0c;margin-right:4px}
-.it{break-inside:avoid;margin:0 0 3px}
-.it>b{font-weight:600}
-.it ul{margin:0;padding:0;list-style:none}
-.it li{padding-left:11px;text-indent:-11px}.it li::before{content:"✓ ";color:#c24e0c;font-weight:700}
-.full{margin:0 0 4px}
-.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px;break-inside:avoid}
-.sg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sg div{border:1px solid #bbb;border-radius:3px;padding:2px 5px;break-inside:avoid}
-.sg img{display:block;height:30px;max-width:100%;object-fit:contain;margin:0 auto}
-.sg span{display:block;border-top:1px solid #999;font-size:7.5pt}
-.sg em{font-style:normal;color:#555;font-size:6.5pt}
-.foot{margin-top:6px;font-size:6.5pt;color:#555}
+#report{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .pg{break-after:page;page-break-after:always}.rp .pg:last-child{break-after:auto;page-break-after:auto}
 }
 </style>
 </head>
@@ -118,15 +126,13 @@ body>*:not(#report){display:none!important}
 <main>
   <form id="frm" novalidate></form>
   <section id="done" hidden>
-    <h2>Form complete</h2>
-    <p>Send to: <span class="mail" id="to"></span></p>
+    <h2 id="doneT">Form submitted</h2>
+    <p id="msg"></p>
     <div class="acts">
-      <button type="button" class="pri" id="print">Print / save as PDF</button>
-      <button type="button" id="copy">Copy as text</button>
-      <a id="mailto"><button type="button">Open email draft</button></a>
+      <button type="button" class="pri" id="dl">Download PDF</button>
+      <button type="button" id="print">Print</button>
       <button type="button" id="new">Start next form</button>
     </div>
-    <p class="note" id="msg">This page doesn’t send email automatically yet. Print or save it as a PDF, or open an email draft to send it.</p>
   </section>
 </main>
 <div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-labelledby="smT">
@@ -146,13 +152,15 @@ body>*:not(#report){display:none!important}
   </div>
 </div>
 <button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
-<div id="report"></div>
-<div class="bar"><small id="status">Not saved yet</small><span class="bb"><button type="button" id="clear">Clear form</button><button type="button" class="pri" id="submit">Review &amp; finish</button></span></div>
+<div id="report" class="rp"></div>
+<div id="measure" class="rp" aria-hidden="true"></div>
+<div id="busy" hidden role="status"></div>
+<div class="bar"><small id="status">Not saved yet</small><span class="bb"><button type="button" id="clear">Clear form</button><button type="button" class="pri" id="submit">Submit</button></span></div>
 
 <script>
 {
-/* Turn on when ready: set to true to include pdsafety@bonnettsenergy.com */
-const SEND_TO_PDSAFETY=false;
+/* Google Apps Script web app URL that emails the PDF. Who receives it is set in that script. */
+const SUBMIT_URL="";
 const OTHER="Other";
 const S=[
 {id:"job",t:"Job details",f:[
@@ -389,40 +397,108 @@ function fv(f){
   return f.t=="checks"?v:v.join(", ");
 }
 const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`};
-function sigBox(d,role){return d?`<div><img alt="" src="${d.sig||"data:image/gif;base64,R0lGODlhAQABAAAAACw="}"><span>${esc(d.first+" "+d.last)}</span>${role?`<em>${esc(role)}</em>`:""}</div>`:`<div><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>&nbsp;</span>${role?`<em>${esc(role)} – not signed</em>`:""}</div>`}
-function buildReport(){
-  const g=id=>{if(id=="units")return[fv(all.find(f=>f.id=="unit")),fv(all.find(f=>f.id=="unit2"))].filter(Boolean).join(" / ");const f=all.find(f=>f.id==id),v=fv(f);return f.t=="date"?fmtD(v):v||""};
+function sigBox(d,role){const blank="data:image/gif;base64,R0lGODlhAQABAAAAACw=";return `<div><img alt="" src="${d&&d.sig||blank}"><span>${d?esc(d.first+" "+d.last):"&nbsp;"}</span>${role?`<em>${esc(role)}${d&&d.sig?"":" – not signed"}</em>`:""}</div>`}
+const W=736,GAP=20,CW=(W-GAP)/2,CH=968;
+function gv(id){if(id=="units")return[fv(all.find(f=>f.id=="unit")),fv(all.find(f=>f.id=="unit2"))].filter(Boolean).join(" / ");const f=all.find(f=>f.id==id),v=fv(f);return f.t=="date"?fmtD(v):v||""}
+function itemHTML(f){const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return"";const val=f.t=="date"?fmtD(v):v;
+  return `<div class="it"><b>${esc(label(f))}${Array.isArray(val)?"":":"}</b> ${Array.isArray(val)?`<ul>${val.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:esc(val)}</div>`}
+function blocks(){
+  const B=[],F=h=>B.push({k:"f",h}),C=h=>B.push({k:"c",h});
+  F(`<div class="rh"><img alt="Boreal E-line Pump Down" src="${document.querySelector(".logo").src}"><div><h1>Bonnett’s Pre-Job Hazard Assessment &amp; Safety Meeting (Wireline)</h1><p>${[gv("client"),gv("pad"),gv("date")].filter(Boolean).map(esc).join(" · ")}</p></div></div>`);
   const job=[["Date","date"],["Time","time"],["Unit(s) #","units"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
-  let kv="<table class=kv>";for(let i=0;i<job.length;i+=5)kv+="<tr>"+job.slice(i,i+5).map(([l,id])=>`<td><b>${l}</b>${esc(g(id))}</td>`).join("")+"</tr>";kv+="</table>";
-  let cols="";
+  let kv="<table class=kv>";for(let i=0;i<job.length;i+=5)kv+="<tr>"+job.slice(i,i+5).map(([l,id])=>`<td><b>${l}</b>${esc(gv(id))||"&nbsp;"}</td>`).join("")+(i+5>job.length?"<td></td>".repeat(i+5-job.length):"")+"</tr>";
+  F(kv+"</table>");
   S.slice(1,5).forEach((s,k)=>{
-    cols+=`<h2><i>${k+2}</i>${esc(s.t)}</h2>`;
-    s.f.forEach(f=>{const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return;
-      let val=f.t=="date"?fmtD(v):v;
-      cols+=`<div class="it"><b>${esc(label(f))}${Array.isArray(val)?"":":"}</b> ${Array.isArray(val)?`<ul>${val.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:esc(val)}</div>`});
+    const items=s.f.filter(f=>f.t!="signer").map(itemHTML).filter(Boolean);
+    if(k==3)items.push(`<div class="sg two">${sigBox(signers.dis,"Disarmed by")}${sigBox(signers.wit,"Witnessed by")}</div>`);
+    const hd=`<h2><i>${k+2}</i>${esc(s.t)}</h2>`;
+    if(!items.length){C(hd);return}
+    C(hd+items[0]);items.slice(1).forEach(C);
   });
-  const ex=S[4];let exTxt="";
-  ex.f.filter(f=>f.t!="signer").forEach(f=>{const v=fv(f);if(v==null||(Array.isArray(v)&&!v.length)||v==="")return;const val=f.t=="date"?fmtD(v):v;
-    exTxt+=`<div class="it"><b>${esc(label(f))}${Array.isArray(val)?"":":"}</b> ${Array.isArray(val)?`<ul>${val.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:esc(val)}</div>`});
-  cols=cols.split(`<h2><i>5</i>`)[0]+`<h2><i>5</i>${esc(ex.t)}</h2>`+exTxt+`<div class="sg two">${sigBox(signers.dis,"Disarmed by")}${sigBox(signers.wit,"Witnessed by")}</div>`;
-  const now=new Date();
-  document.getElementById("report").innerHTML=`<div class="rh"><img alt="Boreal E-line Pump Down" src="${document.querySelector(".logo").src}"><div><h1>Bonnett’s Pre-Job Hazard Assessment &amp; Safety Meeting (Wireline)</h1><p>${esc(g("client"))}${g("pad")?" · "+esc(g("pad")):""}${g("date")?" · "+esc(g("date")):""}</p></div></div>${kv}<div class="cols">${cols}</div><h2><i>6</i>Meeting attendance record</h2><p class="full">Employees absent from the meeting must read the minutes above and record their name below.</p><div class="sg">${atts.map((a,n)=>sigBox(a,"Attendee "+(n+1))).join("")}</div><p class="foot">Generated ${esc([now.getDate(),now.getMonth()+1].map(n=>String(n).padStart(2,"0")).join("/")+"/"+now.getFullYear())} ${esc(now.toTimeString().slice(0,5))}</p>`;
+  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(`<div class="sg">${atts.slice(i,i+4).map((a,n)=>sigBox(a,"Attendee "+(i+n+1))).join("")}</div>`);
+  F(`<h2><i>6</i>Meeting attendance record</h2><p class="note">Employees absent from the meeting must read the minutes above and record their name below.</p>${rows[0]||""}`);
+  rows.slice(1).forEach(F);
+  return B;
 }
+function measure(B){const m=document.getElementById("measure");m.innerHTML=B.map(b=>`<div class="bk" style="position:static;width:${b.k=="f"?W:CW}px">${b.h}</div>`).join("");
+  [...m.children].forEach((el,i)=>B[i].ht=Math.ceil(el.getBoundingClientRect().height));m.innerHTML="";return B}
+function fill(run,L){const c=[[],[]];let n=0,acc=0;for(const b of run){if(acc+b.ht>L&&c[n].length){n++;acc=0}if(n>1)break;c[n].push(b);acc+=b.ht}return c}
+function layout(B){
+  const pages=[[]];let y=0;const P=()=>pages[pages.length-1];
+  for(let i=0;i<B.length;){
+    const b=B[i];
+    if(b.k=="f"){if(y+b.ht>CH&&y>0){pages.push([]);y=0}P().push({b,x:0,y,w:W});y+=b.ht;i++;continue}
+    let run=[];while(i<B.length&&B[i].k=="c")run.push(B[i++]);
+    while(run.length){
+      let avail=CH-y;if(avail<80){pages.push([]);y=0;avail=CH}
+      const tot=fill(run,avail);const fitsAll=tot[0].length+tot[1].length==run.length;
+      let L=avail;
+      if(fitsAll){let lo=Math.max(...run.map(b=>b.ht)),hi=avail;while(lo<hi){const mid=(lo+hi)>>1,f=fill(run,mid);if(f[0].length+f[1].length==run.length)hi=mid;else lo=mid+1}L=lo}
+      const cols=fill(run,L);let hmax=0;
+      cols.forEach((col,ci)=>{let cy=y;col.forEach(bb=>{P().push({b:bb,x:ci?CW+GAP:0,y:cy,w:CW});cy+=bb.ht});hmax=Math.max(hmax,cy-y)});
+      if(cols[1].length)P().push({vr:1,x:CW+GAP/2,y,ht:hmax-6});
+      run=run.slice(cols[0].length+cols[1].length);y+=hmax;
+      if(run.length){pages.push([]);y=0}
+    }
+  }
+  return pages;
+}
+function reportHTML(){
+  const pages=layout(measure(blocks())),n=pages.length,foot=[gv("client"),gv("pad"),gv("date")].filter(Boolean).map(esc).join(" · ");
+  return pages.map((p,i)=>`<div class="pg"><div class="pc">${p.map(o=>o.vr?`<div class="vr" style="left:${o.x}px;top:${o.y}px;height:${o.ht}px"></div>`:`<div class="bk" style="left:${o.x}px;top:${o.y}px;width:${o.w}px">${o.b.h}</div>`).join("")}</div><div class="pf"><span>Bonnett’s PJHA${foot?" · "+foot:""}</span><span>Page ${i+1} of ${n}</span></div></div>`).join("");
+}
+function buildReport(){document.getElementById("report").innerHTML=reportHTML()}
 window.addEventListener("beforeprint",buildReport);
+try{document.fonts.ready.then(()=>buildReport())}catch(_){}
 buildReport();
-const done=document.getElementById("done");
-document.getElementById("submit").addEventListener("click",()=>{
+
+/* PDF + submit */
+const LIBS=[["html2canvas","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"],["jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"]];
+function loadJs(name,u){return new Promise((ok,no)=>{if(window[name])return ok();const s=document.createElement("script");s.src=u;s.onload=()=>window[name]?ok():no(new Error("PDF tools didn’t load"));s.onerror=()=>{s.remove();no(new Error("Couldn’t load the PDF tools – check your signal and try again"))};document.head.appendChild(s)})}
+async function makePdf(){
+  for(const[n,u]of LIBS)await loadJs(n,u);
+  try{await document.fonts.ready}catch(_){}
+  const tmp=document.createElement("div");tmp.innerHTML=reportHTML();const pages=[...tmp.children];
+  const st=document.createElement("div");st.className="stage";document.body.appendChild(st);
+  try{
+    const pdf=new window.jspdf.jsPDF({unit:"pt",format:"letter",compress:true});
+    for(let i=0;i<pages.length;i++){
+      st.innerHTML="";const wrap=document.createElement("div");wrap.className="rp";wrap.appendChild(pages[i]);st.appendChild(wrap);
+      const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:"#ffffff",logging:false,width:816,height:1056,windowWidth:816,windowHeight:1056,scrollX:0,scrollY:0,x:0,y:0});
+      if(i)pdf.addPage("letter","p");pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,612,792,undefined,"FAST");
+    }
+    return pdf;
+  }finally{st.remove()}
+}
+function fname(){return("PJHA "+[gv("date").split("/").reverse().join("-"),gv("client"),gv("pad")].filter(Boolean).join(" ")).replace(/[^\w.\- ]+/g,"_").slice(0,110)+".pdf"}
+const done=document.getElementById("done"),msg=document.getElementById("msg"),busy=document.getElementById("busy"),sb=document.getElementById("submit");
+let lastPdf=null,sentSnap=null,resendArm=false;
+function setBusy(t,s){busy.hidden=!t;busy.innerHTML=t?`<div>${esc(t)}<small>${esc(s||"")}</small></div>`:""}
+sb.addEventListener("click",async()=>{
   const bad=validate();
   if(bad){done.hidden=true;bad.scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Some required fields are missing";return}
-  const to=[vals("sendUnit").length?vals("unitEmail")[0]:"",vals("clientEmail")[0],SEND_TO_PDSAFETY?"pdsafety@bonnettsenergy.com":""].filter(Boolean);
-  document.getElementById("to").textContent=to.length?to.join(", "):"No email addresses entered";
-  const subj=`PJHA – ${vals("client")[0]||""} ${vals("pad")[0]||""} – ${vals("date")[0]||""}`;
-  document.getElementById("mailto").href=`mailto:${to.join(",")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text())}`;
-  done.hidden=false;done.scrollIntoView({behavior:"smooth"});
+  const snap=JSON.stringify(snapshot());
+  if(snap===sentSnap&&!resendArm){resendArm=true;sb.textContent="Already sent – tap to send again";setTimeout(()=>{resendArm=false;sb.textContent="Submit"},4000);return}
+  resendArm=false;sb.textContent="Submit";sb.disabled=true;
+  const T=document.getElementById("doneT");
+  try{
+    setBusy("Creating PDF…","Keep this screen open");
+    lastPdf=await makePdf();
+    if(!SUBMIT_URL){T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
+    else{
+      setBusy("Sending…","Keep this screen open");
+      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.output("datauristring").split(",")[1],unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
+      const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
+      let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
+      if(!j.ok)throw new Error(j.error||"The email service refused it");
+      sentSnap=snap;T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+".";status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    }
+  }catch(e){
+    T.textContent="Not sent";msg.textContent=(e&&e.message?e.message:"Something went wrong")+". Your form is saved on this device – tap Submit to try again."+(lastPdf?" You can also download the PDF below.":"");
+  }finally{setBusy("");sb.disabled=false;document.getElementById("dl").hidden=!lastPdf;done.hidden=false;done.scrollIntoView({behavior:"smooth"})}
 });
-const msg=document.getElementById("msg");
-document.getElementById("print").addEventListener("click",()=>{buildReport();try{window.print()}catch(_){msg.textContent="Printing is blocked in this preview. Open the form from its hosted link to print or save a PDF."}});
-document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text());msg.textContent="Copied the form as text."}catch(_){msg.textContent="Couldn’t copy here – select and copy from an email draft instead."}});
+document.getElementById("dl").addEventListener("click",()=>{try{lastPdf&&lastPdf.save(fname())}catch(_){msg.textContent="Download is blocked in this preview – it works on the live site."}});
+document.getElementById("print").addEventListener("click",()=>{buildReport();try{window.print()}catch(_){msg.textContent="Printing is blocked in this preview – it works on the live site."}});
 function tidy(msg){frm.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));frm.querySelectorAll(".err").forEach(e=>e.remove());paint();shows();save();done.hidden=true;status.textContent=msg;window.scrollTo({top:0})}
 document.getElementById("new").addEventListener("click",()=>{nextForm();tidy("Next form ready – answers kept, signatures cleared")});
 const cb=document.getElementById("clear");let arm=false;
