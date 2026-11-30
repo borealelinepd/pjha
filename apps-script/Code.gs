@@ -13,9 +13,9 @@
 // Always emailed. Testing: just you. Later: add or switch to 'pdsafety@bonnettsenergy.com'.
 const SEND_TO = ['jlaberge@bonnettsenergy.com'];
 
-// Leave false while testing.
-const SEND_TO_UNIT = false;   // true = also email the unit when the form's "send to unit" box is ticked
-const SEND_TO_CLIENT = false; // true = also email the client address entered on the form
+// Unit and client copies (unit only when the form box is ticked).
+const SEND_TO_UNIT = true;    // true = also email the unit when the form's "send to unit" box is ticked
+const SEND_TO_CLIENT = true;  // true = also email the client address entered on the form
 
 const FROM_NAME = 'Boreal PJHA Form';
 
