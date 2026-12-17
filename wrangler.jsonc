@@ -1,0 +1,11 @@
+// Cloudflare settings for the PJHA form. Cloudflare reads this on every push to main
+// and publishes this folder at https://pjha.borealpd.com (Worker "pjha").
+{
+  "name": "pjha",
+  "compatibility_date": "2026-12-01",
+  // Plain files, no Worker code: Cloudflare just serves this folder.
+  // Files listed in .assetsignore (this file, apps-script/) are not published.
+  "assets": { "directory": "./" },
+  "routes": [{ "pattern": "pjha.borealpd.com", "custom_domain": true }],
+  "workers_dev": false
+}
