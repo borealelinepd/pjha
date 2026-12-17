@@ -160,8 +160,8 @@ body>*:not(#report){display:none!important}
 
 <script>
 {
-/* Google Apps Script web app URL that emails the PDF. Who receives it is set in that script. */
-const SUBMIT_URL="https://script.google.com/macros/s/AKfycbzLzkvMtTP5INC4WXbL4c_wOVoZRqgBvEzwjLP0aSwShEfcc2ECaiq10gvbE-A7Fivr/exec";
+/* Boreal API (Cloudflare Worker) that emails the PDF. Who receives it is set in the Worker (repo boreal-api). */
+const SUBMIT_URL="https://api.borealpd.com/pjha/submit";
 const OTHER="Other";
 const S=[
 {id:"job",t:"Job details",f:[
@@ -597,7 +597,7 @@ sb.addEventListener("click",async()=>{
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
-      sentSnap=snap;T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+".";status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      sentSnap=snap;T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     }
   }catch(e){
     T.textContent="Not sent";msg.textContent=(e&&e.message?e.message:"Something went wrong")+". Your form is saved on this device – tap Submit to try again."+(lastPdf?" You can also download the PDF below.":"");
