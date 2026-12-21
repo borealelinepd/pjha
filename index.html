@@ -34,7 +34,7 @@ h2 i{font-style:normal;color:var(--accInk)}
 .f{padding:12px 0;border-top:1px solid var(--line)}.f:first-of-type{border-top:0}
 .lab{display:block;font-weight:600;margin-bottom:6px}.rq{color:var(--bad);margin-left:3px}
 .hint{font-size:13px;color:var(--mut);margin:-2px 0 6px}
-input[type=text],input[type=email],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
 textarea{min-height:96px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.ck input:focus-visible+span{outline:3px solid var(--acc);outline-offset:1px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -66,6 +66,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 body.lock{overflow:hidden}
 .step{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
 .big{min-height:56px;font-size:18px;margin-top:14px}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.kind .ck{margin:0}.sm small.ext{color:var(--mut)}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
 button{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
 button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
@@ -141,8 +142,10 @@ body>*:not(#report){display:none!important}
 <div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-labelledby="smT">
   <div class="smTop"><b id="smT">Signature</b><button type="button" id="smX">Cancel</button></div>
   <div class="step" id="st1">
-    <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next">
+    <div class="kind" id="smK" role="radiogroup" aria-label="Who is signing"><label class="ck"><input type="radio" name="smKind" value="emp" checked><span>Bonnett’s employee</span></label><label class="ck"><input type="radio" name="smKind" value="ext"><span>Outside the company</span></label></div>
+    <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next" list="dlNames">
     <label class="lab" for="smL" style="margin-top:12px">Last name</label><input type="text" id="smL" autocomplete="off" enterkeyhint="go">
+    <div id="smCo" hidden><label class="lab" for="smCoI" style="margin-top:12px">Company</label><input type="text" id="smCoI" autocomplete="off" enterkeyhint="go" list="dlCo"></div>
     <div class="err" id="smE1" role="alert"></div>
     <button type="button" class="pri big" id="smGo">Sign →</button>
   </div>
@@ -154,6 +157,7 @@ body>*:not(#report){display:none!important}
     <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
   </div>
 </div>
+<datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist><datalist id="dlCo"></datalist><div id="dlHist" hidden></div>
 <button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
 <div id="report" class="rp"></div>
 <div id="measure" class="rp" aria-hidden="true"></div>
@@ -170,8 +174,8 @@ const S=[
  {id:"date",l:"Date",t:"date",req:1},
  {id:"time",l:"Time (H:M)",t:"radio",row:1,hint:"6:30 = day shift, 18:30 = night shift",o:["6:30","18:30"]},
  {id:"stars",l:"Stars Site #",t:"text"},
- {id:"unit",l:"Unit #1",t:"text",req:1,hint:"The unit email is made from this number"},
- {id:"unit2",l:"Unit #2 (if applicable)",t:"text"},
+ {id:"unit",l:"Unit #1",t:"text",req:1,list:"dlUnits",hint:"The unit email is made from this number"},
+ {id:"unit2",l:"Unit #2 (if applicable)",t:"text",list:"dlUnits"},
  {id:"station",l:"Station",t:"text",req:1,def:"GP"},
  {id:"division",l:"Division",t:"select",req:1,def:"Boreal E-Line (Pumpdown)",o:["Boreal E-Line","Boreal E-Line (Pumpdown)","Well Intel","Boreal Pumping","Silverline Swabbing","Overhead/Sales","Redneckz Wireline"]},
  {id:"client",l:"Client",t:"text",req:1},
@@ -192,10 +196,12 @@ const S=[
  {id:"ppeAdd",l:"Personal protective equipment (additional items, as per Bonnett’s PPE Standard)",t:"checks",other:1,o:["Face shield","Goggles","Hearing protection","Fall protection (harness & lanyard)","Respirator protection (SCBA, SABA or air purifying respirator)","Radiation protection"]},
  {id:"weather",l:"Weather, visibility (current & forecasted)",t:"radio",req:1,row:1,other:1,o:["Poor","Fair","Good","Excellent"]},
  {id:"wind",l:"Wind direction (wind coming from)",t:"radio",row:1,o:["North","East","South","West"]},
- {id:"erp",l:"Wellsite emergency response plan available (from client)",t:"radio",req:1,row:1,o:["Yes","No"]},
- {id:"muster",l:"Location of muster points",t:"text",req:1},
+ {id:"erp",l:"Wellsite emergency response plan available (from client)",t:"text",req:1,ph:"Enter Location of posted ERP here"},
+ {id:"muster",l:"Location of muster points",rl:"Primary muster point",t:"text",req:1,ph:"Primary Muster point"},
+  {id:"muster2",l:"",rl:"Secondary muster point",t:"text",ph:"Secondary Muster point"},
  {id:"orient",l:"Wellsite orientation (from client)",t:"checks",pre:1,o:["Employees have received site specific safety orientation"]},
- {id:"medic",l:"Wellsite safety and/or medic information",t:"text",req:1},
+ {id:"medic",l:"Wellsite safety and/or medic information",rl:"Medic company",t:"text",req:1,ph:"Enter Medic Company Here"},
+  {id:"medicPhone",l:"",rl:"Medic phone #",t:"tel",ph:"Enter Medic Phone #"},
  {id:"whmis",l:"WHMIS in place (for all hazardous materials on site) – MSDS location",t:"checks",req:1,other:1,o:["Electronically on hard drive","Electronically on flash drive","Printed book on unit/rig/shack","Available on DATS"]},
  {id:"permits",l:"Permits (work and/or client specific including fire/explosion prevention plan)",t:"checks",pre:1,o:["Safe work permit completed","Fire & explosion prevention obtained/completed"]}]},
 {id:"specific",t:"Specific safety items discussed at jobsite",f:[
@@ -243,8 +249,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const all=S.flatMap(s=>s.f);
 
 function opt(f,o,type){return `<label class="ck"><input type="${type}" name="${f.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`}
-function nameIn(id){return `<div class="two"><input type="text" name="${id}_first" placeholder="First" autocomplete="off"><input type="text" name="${id}_last" placeholder="Last" autocomplete="off"></div>`}
-function chip(d,empty){if(d&&!d.sig)return `<span><b>${esc(d.first+" "+d.last)}</b><small>Tap to sign</small></span><span class="im">Sign</span>`;return d&&d.sig?`<span><b>${esc(d.first+" "+d.last)}</b><small>Tap to change</small></span><span class="im"><img alt="Signature of ${esc(d.first+" "+d.last)}" src="${d.sig}"></span>`:`<span><b>${empty}</b><small>Tap to add name &amp; signature</small></span><span class="im">Sign</span>`}
+function nameIn(id){return `<div class="two"><input type="text" name="${id}_first" placeholder="First" autocomplete="off" list="dlNames"><input type="text" name="${id}_last" placeholder="Last" autocomplete="off"></div>`}
+function chip(d,empty){const co=d&&d.ext?`<small class="ext">Outside the company${d.company?" – "+esc(d.company):""}</small>`:"";if(d&&!d.sig)return `<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>Tap to sign</small></span><span class="im">Sign</span>`;return d&&d.sig?`<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>Tap to change</small></span><span class="im"><img alt="Signature of ${esc(d.first+" "+d.last)}" src="${d.sig}"></span>`:`<span><b>${empty}</b><small>Tap to add name &amp; signature</small></span><span class="im">Sign</span>`}
 function body(f){
   const id=f.id;
   switch(f.t){
@@ -256,7 +262,7 @@ function body(f){
     case "checks":case "radio":{
       const ty=f.t=="radio"?"radio":"checkbox",os=f.other?[...f.o,OTHER]:f.o;
       return `<div class="opts${f.row?" row":""}">${os.map(o=>opt(f,o,ty)).join("")}</div>`+(f.other?`<div class="sub" data-show="${id}|${OTHER}"><input type="text" name="${id}_other" placeholder="Describe other"></div>`:"");}
-    default:return `<input type="${f.t}" name="${id}" id="${id}"${f.t=="text"?' autocomplete="off"':""}>`;
+    default:return `<input type="${f.t}" name="${id}" id="${id}"${f.t=="text"||f.t=="tel"?' autocomplete="off"':""}${f.ph?` placeholder="${esc(f.ph)}"`:""}${f.list?` list="${f.list}"`:""}>`;
   }
 }
 function fld(f){
@@ -290,20 +296,26 @@ function openSign(c){
   cur=c;const d=c.kind=="att"?atts[c.i]:signers[c.id];
   $("smT").textContent=c.kind=="att"?`Attendee ${c.i+1}`:c.title;
   smF.value=d?d.first:"";smL.value=d?d.last:"";smE.textContent="";smE1.textContent="";
+  $("smK").hidden=c.kind!="att";setKind(c.kind=="att"&&d&&d.ext?"ext":"emp");smCoI.value=d&&d.company||"";
   prev=d?d.sig:null;dirty=false;
   M.hidden=false;document.body.classList.add("lock");step(1);
   if(!d)smF.focus({preventScroll:true});
 }
+const smCoI=$("smCoI"),isExt=()=>cur&&cur.kind=="att"&&document.querySelector('[name="smKind"]:checked').value=="ext";
+function setKind(k){document.querySelectorAll('[name="smKind"]').forEach(r=>r.checked=r.value==k);$("smCo").hidden=k!="ext";if(k=="ext")smF.removeAttribute("list");else smF.setAttribute("list","dlNames")}
+document.querySelectorAll('[name="smKind"]').forEach(r=>r.addEventListener("change",()=>{setKind(r.value);smE1.textContent="";(r.value=="ext"&&smF.value&&smL.value?smCoI:smF).focus({preventScroll:true})}));
 function toPad(){
   const first=smF.value.trim(),last=smL.value.trim();
   if(!first||!last){smE1.textContent="Enter first and last name.";(first?smL:smF).focus();return}
+  if(isExt()&&!smCoI.value.trim()){smE1.textContent="Enter their company.";smCoI.focus();return}
   if(document.activeElement)document.activeElement.blur();
   $("smWho").textContent=first+" "+last;smE.textContent="";step(2);cv.width=1;fit();
 }
 $("smGo").addEventListener("click",toPad);
 [smF,smL].forEach(i=>i.addEventListener("input",()=>smE1.textContent=""));
 smF.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();smL.focus()}});
-smL.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();toPad()}});
+smL.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();if(isExt()&&!smCoI.value.trim())smCoI.focus();else toPad()}});
+smCoI.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();toPad()}});smCoI.addEventListener("input",()=>smE1.textContent="");
 $("smBack").addEventListener("click",()=>{step(1);smE1.textContent=""});
 function closeSign(){M.hidden=true;document.body.classList.remove("lock");cur=null}
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -324,7 +336,7 @@ document.getElementById("smS").addEventListener("click",()=>{
   const first=smF.value.trim(),last=smL.value.trim();
   if(!first||!last){step(1);smE1.textContent="Enter first and last name.";return}
   const sig=exportSig();if(!sig){smE.textContent="Please sign in the box.";return}
-  const d={first,last,sig};
+  const d={first,last,sig};if(isExt()){d.ext=true;d.company=smCoI.value.trim()}
   if(cur.kind=="att"){atts[cur.i]=d;frm.querySelector('.f[data-id="att"]').classList.remove("bad")}else signers[cur.id]=d;
   closeSign();paint();save();
 });
@@ -340,7 +352,7 @@ frm.addEventListener("click",e=>{
 const status=document.getElementById("status");let t;
 function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else st[e.name]=e.value});return{st,signers,atts,autoEmail,day:today()}}
 function save(){clearTimeout(t);t=setTimeout(()=>{lastDay=today();try{buildReport()}catch(_){}try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status.textContent="Saved on this device "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(_){status.textContent="Can’t save on this device – finish before closing"}},300)}
-function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=v.includes(e.value);else e.value=v})}
+function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=Array.isArray(v)&&v.includes(e.value);else if(!Array.isArray(v))e.value=v})}
 function today(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 function defaults(){
   frm.date.value=today();
@@ -361,9 +373,33 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="
 shows();paint();
 
 frm.addEventListener("input",e=>{
+  if(/_first$/.test(e.target.name||""))splitPick(e.target,frm.querySelector(`[name="${e.target.name.replace(/_first$/,"_last")}"]`));
   if(e.target.name=="unit"){const m=e.target.value.match(/\d+/),em=frm.unitEmail;if(em.value===""||em.value===autoEmail){autoEmail=m?`borealpd${m[0]}@bonnettsenergy.com`:"";em.value=autoEmail}}
   e.target.closest(".f")?.classList.remove("bad");shows();save()});
 frm.addEventListener("change",()=>{shows();save()});
+
+/* employee and unit pick lists: Airtable Employees through the Boreal API, kept on the phone so they work with no signal */
+const PEOPLE_URL=SUBMIT_URL?SUBMIT_URL.replace(/\/submit$/,"/people"):"",PKEY="pjha-people";
+let people={names:[],units:[]};
+/* earlier answers: each text box offers what was typed in it on this phone's last forms (newest first) */
+const HKEY="pjha-history",HMAX=15;let hist={};try{hist=JSON.parse(localStorage.getItem(HKEY))||{}}catch(_){}
+const histBoxes=()=>[...frm.querySelectorAll('input[type=text],input[type=email],input[type=tel]')].filter(e=>!/_(first|last)$/.test(e.name)&&e.name!="unit"&&e.name!="unit2");
+function histLists(){let h="";histBoxes().forEach(e=>{const id="h_"+e.name;e.setAttribute("list",id);h+=`<datalist id="${id}">${ops(hist[e.name]||[])}</datalist>`});$("dlHist").innerHTML=h;fillLists(people)}
+function remember(){
+  const add=(k,v)=>{v=String(v||"").trim().replace(/\s+/g," ");if(!v||v.length>200)return;hist[k]=[v,...(hist[k]||[]).filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,HMAX)};
+  histBoxes().forEach(e=>{if(!e.closest("[hidden]"))add(e.name,e.value)});
+  ["unit","unit2"].forEach(n=>add("__units",frm[n].value));
+  all.filter(f=>f.t=="name").forEach(f=>add("__names",`${frm[f.id+"_first"].value} ${frm[f.id+"_last"].value}`));
+  [...Object.values(signers),...atts].forEach(d=>{if(d){add("__names",d.first+" "+d.last);if(d.ext)add("__company",d.company)}});
+  try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(_){}histLists();
+}
+const ops=a=>[...new Map(a.filter(Boolean).map(v=>[v.toLowerCase(),v])).values()].map(v=>`<option value="${esc(v)}"></option>`).join("");
+function fillLists(p){people=p;$("dlNames").innerHTML=ops([...(hist.__names||[]),...p.names]);$("dlUnits").innerHTML=ops([...(hist.__units||[]),...p.units]);$("dlCo").innerHTML=ops(hist.__company||[])}
+try{const c=JSON.parse(localStorage.getItem(PKEY));if(c&&Array.isArray(c.names))fillLists({names:c.names,units:c.units||[]})}catch(_){}
+if(PEOPLE_URL)fetch(PEOPLE_URL).then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.names)){const p={names:j.names,units:Array.isArray(j.units)?j.units:[]};fillLists(p);try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(_){}}}).catch(()=>{});
+/* a full name picked in a First box is split into First and Last */
+function splitPick(f,l){if(!f||!l||!f.getAttribute("list"))return;const v=f.value.trim().replace(/\s+/g," ").toLowerCase();if(!v.includes(" "))return;const hit=people.names.find(n=>n.toLowerCase()==v);if(!hit)return;const i=hit.indexOf(" ");f.value=hit.slice(0,i);l.value=hit.slice(i+1)}
+smF.addEventListener("input",()=>splitPick(smF,smL));histLists();
 
 /* validate + finish */
 function filled(el){
@@ -383,10 +419,10 @@ function validate(){
   frm.querySelectorAll("input[type=email]").forEach(e=>{if(e.value&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value)){const el=e.closest(".f");el.classList.add("bad");el.insertAdjacentHTML("beforeend",'<div class="err">Check this email address</div>');first=first||el}});
   return first;
 }
-function label(f){return f.l||f.rl||(f.o&&f.o[0])||f.id}
+function label(f){return f.rl||f.l||(f.o&&f.o[0])||f.id}
 function text(){
   const L=[];S.forEach((s,i)=>{L.push("",`${i+1}. ${s.t.toUpperCase()}`);s.f.forEach(f=>{
-    if(f.t=="att"){atts.forEach((a,n)=>L.push(`Attendee ${n+1}: ${a.first} ${a.last}${a.sig?" (signed)":" (not signed)"}`));return}
+    if(f.t=="att"){atts.forEach((a,n)=>L.push(`Attendee ${n+1}: ${a.first} ${a.last}${a.ext?` (outside the company${a.company?": "+a.company:""})`:""}${a.sig?" (signed)":" (not signed)"}`));return}
     if(f.t=="signer"){const d=signers[f.id];if(d)L.push(`${f.l}: ${d.first} ${d.last}${d.sig?" (signed)":" (not signed)"}`);return}
     const w=frm.querySelector(`.f[data-id="${f.id}"]`);if(w&&w.closest("[hidden]"))return;
     let v;if(f.t=="name")v=`${vals(f.id+"_first")} ${vals(f.id+"_last")}`.trim();else{v=vals(f.id).map(x=>x==OTHER?"Other: "+(vals(f.id+"_other")[0]||""):x).join("; ")}
@@ -399,6 +435,7 @@ function fv(f){
   const v=vals(f.id).map(x=>x==OTHER?"Other: "+(vals(f.id+"_other")[0]||""):x);
   return f.t=="checks"?v:v.join(", ");
 }
+const attRole=(a,i)=>"Attendee "+(i+1)+(a&&a.ext?" · "+(a.company||"Outside the company"):"");
 const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`};
 function sigBox(d,role){const blank="data:image/gif;base64,R0lGODlhAQABAAAAACw=";return `<div><img alt="" src="${d&&d.sig||blank}"><span>${d?esc(d.first+" "+d.last):"&nbsp;"}</span>${role?`<em>${esc(role)}${d&&d.sig?"":" – not signed"}</em>`:""}</div>`}
 const W=736,GAP=20,CW=(W-GAP)/2,CH=968;
@@ -418,7 +455,7 @@ function blocks(){
     if(!items.length){C(hd);return}
     C(hd+items[0]);items.slice(1).forEach(C);
   });
-  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(`<div class="sg">${atts.slice(i,i+4).map((a,n)=>sigBox(a,"Attendee "+(i+n+1))).join("")}</div>`);
+  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(`<div class="sg">${atts.slice(i,i+4).map((a,n)=>sigBox(a,attRole(a,i+n))).join("")}</div>`);
   F(`<h2>Meeting attendance record</h2><p class="note">Employees absent from the meeting must read the minutes above and record their name below.</p>${rows[0]||""}`);
   rows.slice(1).forEach(F);
   return B;
@@ -512,7 +549,7 @@ function bSigs(list,per,imgs){return w=>{const g=8,bw=(w-g*(per-1))/per,bh=50;re
   if(im){const ih=24,iw=Math.min(bw-10,ih*im.w/im.h),ihh=iw*im.h/im.w;o.img(s.key,bx+(bw-iw)/2,y+3+(ih-ihh)/2,iw,ihh)}
   o.line(bx+5,y+29,bx+bw-5,y+29,[.55,.55,.55],.5);
   const nm=s.d?(s.d.first+" "+s.d.last):"";let t=nm;while(t&&tw(t,0,8)>bw-10)t=t.slice(0,-1);if(t)o.text(t,bx+5,y+38.5,8,0);
-  o.text(s.role+(s.d&&s.d.sig?"":" - not signed"),bx+5,y+46.5,6.5,0,C_GR)})}}}
+  let rl=s.role+(s.d&&s.d.sig?"":" - not signed");while(rl&&tw(rl,0,6.5)>bw-10)rl=rl.slice(0,-1);o.text(rl,bx+5,y+46.5,6.5,0,C_GR)})}}}
 function bJob(){return w=>{
   const job=[["Date","date"],["Time","time"],["Unit(s) #","units"],["Division","division"],["Client","client"],["PAD LSD","pad"],["Station","station"],["Stars Site #","stars"],["Crane Company","crane"]];
   const cw=w/5,rows=[job.slice(0,5),job.slice(5)].map(r=>r.map(([l,id])=>({l,L:wrap([{t:gv(id),b:0}],cw-9,8)})));
@@ -532,7 +569,7 @@ function pdfBlocks(imgs){
     const hd=bHead(k+2,s.t);
     Cc(items.length?stack([hd,items[0]]):hd);items.slice(1).forEach(Cc);
   });
-  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(bSigs(atts.slice(i,i+4).map((a,n)=>({key:"SigA"+(i+n),d:a,role:"Attendee "+(i+n+1)})),4,imgs));
+  const rows=[];for(let i=0;i<atts.length;i+=4)rows.push(bSigs(atts.slice(i,i+4).map((a,n)=>({key:"SigA"+(i+n),d:a,role:attRole(a,i+n)})),4,imgs));
   F(stack([bHead(6,"Meeting attendance record"),bText([{t:"Employees absent from the meeting must read the minutes above and record their name below.",b:0}],{c:C_GR}),w=>({h:5,draw(){}}),rows[0]]));
   rows.slice(1).forEach(F);
   return B;
@@ -592,14 +629,14 @@ sb.addEventListener("click",async()=>{
   try{
     setBusy("Creating PDF…","Keep this screen open");
     lastPdf=await makePdf();
-    if(!SUBMIT_URL){T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
+    if(!SUBMIT_URL){remember();T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
     else{
       setBusy("Sending…","Keep this screen open");
       const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
-      sentSnap=snap;T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      sentSnap=snap;remember();T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     }
   }catch(e){
     T.textContent="Not sent";msg.textContent=(e&&e.message?e.message:"Something went wrong")+". Your form is saved on this device – tap Submit to try again."+(lastPdf?" You can also download the PDF below.":"");
