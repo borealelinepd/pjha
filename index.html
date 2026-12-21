@@ -615,6 +615,11 @@ async function makePdf(){
   return{bin:out,b64:btoa(out),pages:n};
 }
 
+/* key answers for the PJHA Airtable backup (the server saves them with the PDF) */
+function record(){const j=(ids,sep)=>ids.map(gv).filter(Boolean).join(sep);
+  return{date:frm.date.value,time:gv("time"),units:gv("units"),division:gv("division"),station:gv("station"),client:gv("client"),pad:gv("pad"),stars:gv("stars"),crane:gv("crane"),
+    jobDesc:gv("jobDesc"),erp:gv("erp"),muster:j(["muster","muster2"]," / "),medic:j(["medic","medicPhone"]," · "),blaster:gv("blaster"),
+    attendees:atts.map(a=>({name:(a.first+" "+a.last).trim(),ext:!!a.ext,company:a.company||"",signed:!!a.sig}))}}
 function fname(){return("PJHA "+[gv("date").split("/").reverse().join("-"),gv("client"),gv("pad")].filter(Boolean).join(" ")).replace(/[^\w.\- ]+/g,"_").slice(0,110)+".pdf"}
 const done=document.getElementById("done"),msg=document.getElementById("msg"),busy=document.getElementById("busy"),sb=document.getElementById("submit");
 let lastPdf=null,sentSnap=null,resendArm=false;
@@ -632,7 +637,7 @@ sb.addEventListener("click",async()=>{
     if(!SUBMIT_URL){remember();T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
     else{
       setBusy("Sending…","Keep this screen open");
-      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
+      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||"",record:record()};
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
