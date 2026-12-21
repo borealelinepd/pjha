@@ -653,7 +653,7 @@ sb.addEventListener("click",async()=>{
     else{
       setBusy("Sending…","Keep this screen open");
       const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||"",record:record()};
-      const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
+      const r=await fetch(SUBMIT_URL,{method:"POST",credentials:"include",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
       sentSnap=snap;remember();T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
