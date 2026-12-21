@@ -145,7 +145,7 @@ body>*:not(#report){display:none!important}
     <div class="kind" id="smK" role="radiogroup" aria-label="Who is signing"><label class="ck"><input type="radio" name="smKind" value="emp" checked><span>Bonnett’s employee</span></label><label class="ck"><input type="radio" name="smKind" value="ext"><span>Outside the company</span></label></div>
     <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next" list="dlNames">
     <label class="lab" for="smL" style="margin-top:12px">Last name</label><input type="text" id="smL" autocomplete="off" enterkeyhint="go">
-    <div id="smCo" hidden><label class="lab" for="smCoI" style="margin-top:12px">Company</label><input type="text" id="smCoI" autocomplete="off" enterkeyhint="go"></div>
+    <div id="smCo" hidden><label class="lab" for="smCoI" style="margin-top:12px">Company</label><input type="text" id="smCoI" autocomplete="off" enterkeyhint="go" list="dlCo"></div>
     <div class="err" id="smE1" role="alert"></div>
     <button type="button" class="pri big" id="smGo">Sign →</button>
   </div>
@@ -157,7 +157,7 @@ body>*:not(#report){display:none!important}
     <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
   </div>
 </div>
-<datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist>
+<datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist><datalist id="dlCo"></datalist><div id="dlHist" hidden></div>
 <button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
 <div id="report" class="rp"></div>
 <div id="measure" class="rp" aria-hidden="true"></div>
@@ -381,12 +381,25 @@ frm.addEventListener("change",()=>{shows();save()});
 /* employee and unit pick lists: Airtable Employees through the Boreal API, kept on the phone so they work with no signal */
 const PEOPLE_URL=SUBMIT_URL?SUBMIT_URL.replace(/\/submit$/,"/people"):"",PKEY="pjha-people";
 let people={names:[],units:[]};
-function fillLists(p){people=p;$("dlNames").innerHTML=p.names.map(n=>`<option value="${esc(n)}"></option>`).join("");$("dlUnits").innerHTML=p.units.map(u=>`<option value="${esc(u)}"></option>`).join("")}
+/* earlier answers: each text box offers what was typed in it on this phone's last forms (newest first) */
+const HKEY="pjha-history",HMAX=15;let hist={};try{hist=JSON.parse(localStorage.getItem(HKEY))||{}}catch(_){}
+const histBoxes=()=>[...frm.querySelectorAll('input[type=text],input[type=email],input[type=tel]')].filter(e=>!/_(first|last)$/.test(e.name)&&e.name!="unit"&&e.name!="unit2");
+function histLists(){let h="";histBoxes().forEach(e=>{const id="h_"+e.name;e.setAttribute("list",id);h+=`<datalist id="${id}">${ops(hist[e.name]||[])}</datalist>`});$("dlHist").innerHTML=h;fillLists(people)}
+function remember(){
+  const add=(k,v)=>{v=String(v||"").trim().replace(/\s+/g," ");if(!v||v.length>200)return;hist[k]=[v,...(hist[k]||[]).filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,HMAX)};
+  histBoxes().forEach(e=>{if(!e.closest("[hidden]"))add(e.name,e.value)});
+  ["unit","unit2"].forEach(n=>add("__units",frm[n].value));
+  all.filter(f=>f.t=="name").forEach(f=>add("__names",`${frm[f.id+"_first"].value} ${frm[f.id+"_last"].value}`));
+  [...Object.values(signers),...atts].forEach(d=>{if(d){add("__names",d.first+" "+d.last);if(d.ext)add("__company",d.company)}});
+  try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(_){}histLists();
+}
+const ops=a=>[...new Map(a.filter(Boolean).map(v=>[v.toLowerCase(),v])).values()].map(v=>`<option value="${esc(v)}"></option>`).join("");
+function fillLists(p){people=p;$("dlNames").innerHTML=ops([...(hist.__names||[]),...p.names]);$("dlUnits").innerHTML=ops([...(hist.__units||[]),...p.units]);$("dlCo").innerHTML=ops(hist.__company||[])}
 try{const c=JSON.parse(localStorage.getItem(PKEY));if(c&&Array.isArray(c.names))fillLists({names:c.names,units:c.units||[]})}catch(_){}
 if(PEOPLE_URL)fetch(PEOPLE_URL).then(r=>r.json()).then(j=>{if(j&&j.ok&&Array.isArray(j.names)){const p={names:j.names,units:Array.isArray(j.units)?j.units:[]};fillLists(p);try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(_){}}}).catch(()=>{});
 /* a full name picked in a First box is split into First and Last */
 function splitPick(f,l){if(!f||!l||!f.getAttribute("list"))return;const v=f.value.trim().replace(/\s+/g," ").toLowerCase();if(!v.includes(" "))return;const hit=people.names.find(n=>n.toLowerCase()==v);if(!hit)return;const i=hit.indexOf(" ");f.value=hit.slice(0,i);l.value=hit.slice(i+1)}
-smF.addEventListener("input",()=>splitPick(smF,smL));
+smF.addEventListener("input",()=>splitPick(smF,smL));histLists();
 
 /* validate + finish */
 function filled(el){
@@ -616,14 +629,14 @@ sb.addEventListener("click",async()=>{
   try{
     setBusy("Creating PDF…","Keep this screen open");
     lastPdf=await makePdf();
-    if(!SUBMIT_URL){T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
+    if(!SUBMIT_URL){remember();T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
     else{
       setBusy("Sending…","Keep this screen open");
       const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||""};
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
-      sentSnap=snap;T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      sentSnap=snap;remember();T.textContent="Form submitted";msg.textContent="Emailed as a PDF to "+(j.sentTo||[]).join(", ")+"."+(j.test?" Test mode: unit and client copies were skipped"+((j.skipped||[]).length?" ("+j.skipped.join(", ")+")":"")+".":"");status.textContent="Submitted "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     }
   }catch(e){
     T.textContent="Not sent";msg.textContent=(e&&e.message?e.message:"Something went wrong")+". Your form is saved on this device – tap Submit to try again."+(lastPdf?" You can also download the PDF below.":"");
