@@ -54,7 +54,7 @@ const fmtDay=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||"");return m?new Date
 const fmtWhen=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const canShare=f=>{try{return!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(_){return false}};
 let items=[];
-$("note").textContent=`Kept on this phone only, so forms sent from another phone won’t show here. The last ${PjhaSent.KEEP} forms are kept, for up to ${PjhaSent.DAYS} days.`;
+$("note").textContent=`Kept on this phone only, so forms sent from another phone won’t show here. Each form is kept for ${PjhaSent.DAYS} days.`;
 function card(e){
   const head=[e.client,e.pad].filter(Boolean).join(" · ")||"PJHA";
   const sub=[fmtDay(e.date),e.units?"Unit "+e.units:""].filter(Boolean).join(" · ");

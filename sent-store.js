@@ -3,7 +3,7 @@
    Nothing here leaves the phone. Keeps the newest KEEP forms, and none older than DAYS. */
 (function(){
   'use strict';
-  var DB='pjha-sent',STORE='sent',KEEP=100,DAYS=120;
+  var DB='pjha-sent',STORE='sent',KEEP=100,DAYS=14;
   function open(){return new Promise(function(ok,no){
     if(!window.indexedDB)return no(new Error('This browser can’t keep forms'));
     var r=indexedDB.open(DB,1);
