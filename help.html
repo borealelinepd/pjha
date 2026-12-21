@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help – Bonnett’s PJHA Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Crew help for the PJHA app (form, signing on other phones, notifications, sent forms).
+   Same look as the form (index.html). No sign-in on this page, so people who can't sign in can still read it.
+   Screenshots live in help/ (phone size, made from the real pages with made-up names). */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ed,#101419);--card:light-dark(#fff,#1a2027);--ink:light-dark(#141920,#e7eaed);--mut:light-dark(#5b6470,#9aa4af);--line:light-dark(#d9ddd8,#2c343d);--acc:#ff6b1a;--accInk:light-dark(#b8460a,#ff9a5c);--head:light-dark(#18232f,#0a0f14);--tip:light-dark(#fff4ec,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+header{background:var(--head);color:#fff;padding:24px max(5vw,16px) 22px;border-bottom:5px solid var(--acc);display:flex;gap:18px;align-items:center}
+.logo{flex:none;width:clamp(80px,14vw,120px);background:#fff;border-radius:8px;padding:6px}
+@media(max-width:480px){header{flex-direction:column;align-items:flex-start}}
+header h1{font:700 clamp(28px,5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+header p{margin:0;color:#b9c3cd;font-size:15px;max-width:640px}
+header a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px)}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px clamp(14px,3vw,22px);margin-bottom:16px}
+nav.toc b{font:700 20px "Barlow Condensed",sans-serif}
+nav.toc ol{margin:6px 0 0;padding-left:22px}
+nav.toc a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
+section{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:16px clamp(14px,3vw,24px);margin-bottom:16px;scroll-margin-top:10px}
+h2{font:700 clamp(24px,4vw,28px)/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+h2 .n{color:var(--accInk);margin-right:6px}
+h3{font:700 20px/1.15 "Barlow Condensed",sans-serif;margin:18px 0 6px}
+p{margin:0 0 10px}
+ol.steps,ul{margin:0 0 10px;padding-left:22px}
+li{margin-bottom:6px}
+b.ui{font-weight:600;background:light-dark(#f3f4f2,#232a32);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+.tip{background:var(--tip);border:1px solid var(--acc);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:16px}
+figure{margin:12px 0 14px}
+figure.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure.pair>div{display:flex;flex-direction:column}
+figure img{display:block;width:100%;max-width:300px;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgb(0 0 0/.08);background:#fff}
+figure.pair img{max-width:100%}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+@media(min-width:620px){figure:not(.pair) img{max-width:280px}figure.pair{max-width:600px}}
+dl{margin:0}
+dt{font-weight:600;margin-top:12px}
+dd{margin:2px 0 0}
+a{color:var(--accInk)}
+.back{display:inline-block;margin-top:6px}
+.top{display:block;text-align:right;font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="Boreal E-line Pump Down" src="logo.png">
+  <div><h1>How to use the PJHA app</h1>
+  <p>Filling in the PJHA, getting signatures (also from other phones), sending it, and finding sent forms.</p>
+  <p style="margin-top:8px"><a href="./">← Back to the form</a></p></div>
+</header>
+<main>
+<nav class="toc" aria-label="Contents"><b>On this page</b>
+<ol>
+  <li><a href="#start">Before you start</a></li>
+  <li><a href="#fill">Fill in the form</a></li>
+  <li><a href="#sign">Signatures</a></li>
+  <li><a href="#remote">Sign on other phones</a></li>
+  <li><a href="#asked">When someone asks you to sign</a></li>
+  <li><a href="#notif">Turn on notifications</a></li>
+  <li><a href="#submit">Send the form</a></li>
+  <li><a href="#sent">Sent forms on this phone</a></li>
+  <li><a href="#problems">If something goes wrong</a></li>
+</ol></nav>
+
+<section id="start">
+<h2><span class="n">1</span>Before you start</h2>
+<ul>
+  <li>Open the form at <b>pjha.borealpd.com</b>, or tap <b>PJHA</b> in Boreal Apps (<b>borealpd.com</b>).</li>
+  <li>You need to be <b>signed in to the Boreal apps</b>. It is the same sign-in as the other Boreal apps (Crew, Issues, Trailer). If you are not signed in, the form takes you to the sign-in page and back.</li>
+  <li>The top of the form shows who is signed in. If it says the wrong name, tap <b class="ui">Sign out</b> and sign in as yourself.</li>
+  <li>If the sign-in says you don’t have access, ask the office to turn on <b>App access</b> for you.</li>
+</ul>
+<div class="tip">Add Boreal Apps to your home screen (the hub shows you how). Then every Boreal app, this one too, opens from one icon.</div>
+<figure><img src="help/01-form-top.jpg" width="390" height="780" alt="Top of the PJHA form showing the signed-in name, the Sent forms link, the section buttons and the Job details section" loading="lazy"><figcaption>The top of the form. Your name shows under the heading.</figcaption></figure>
+</section>
+
+<section id="fill">
+<h2><span class="n">2</span>Fill in the form</h2>
+<ul>
+  <li>The form has 6 parts: Job, General, Specific, Equipment, Explosives and Attendance. Tap a button at the top to jump to a part.</li>
+  <li>Fields with a red <b style="color:var(--acc)">*</b> must be filled in before you can send.</li>
+  <li>Many safety items are <b>already ticked</b>. Read them and untick anything that isn’t true today.</li>
+  <li>Names and unit numbers come up as suggestions while you type. Pick one or keep typing.</li>
+  <li>Your answers <b>save on the phone as you go</b>, so you can close the app and come back. The bottom bar says when it last saved.</li>
+  <li>On a new day the date changes by itself and the signatures are cleared. Your other answers stay, so you only fix what changed.</li>
+</ul>
+<p>To start over completely, tap <b class="ui">Clear form</b> twice.</p>
+</section>
+
+<section id="sign">
+<h2><span class="n">3</span>Signatures</h2>
+<p>Everyone at the meeting signs in <b>Meeting attendance record</b> at the bottom of the form.</p>
+<ol class="steps">
+  <li>Tap <b class="ui">+ Add signature</b>.</li>
+  <li>Choose <b>Bonnett’s employee</b> or <b>Outside the company</b> (then also enter their company).</li>
+  <li>Enter first and last name and tap <b class="ui">Sign →</b>.</li>
+  <li>Sign above the line with your finger. Turn the phone sideways for more room. <b class="ui">Clear</b> starts again.</li>
+  <li>Tap <b class="ui">Save signature</b>. Hand the phone to the next person and repeat.</li>
+</ol>
+<figure class="pair">
+  <div><img src="help/03-sign-name.jpg" width="390" height="780" alt="Signature screen: choose employee or outside the company, then first and last name" loading="lazy"><figcaption>Name first…</figcaption></div>
+  <div><img src="help/04-sign-pad.jpg" width="390" height="780" alt="Signature screen with a signature drawn above the line, and Clear and Save signature buttons" loading="lazy"><figcaption>…then sign and Save.</figcaption></div>
+</figure>
+<p>To fix a signature, tap it. To take someone off, tap <b class="ui">Remove</b> and then <b class="ui">Confirm</b>.</p>
+<p>If you use explosives, the <b>Disarmed By</b> and <b>Witnessed By</b> signatures are in the Explosives part and work the same way.</p>
+</section>
+
+<section id="remote">
+<h2><span class="n">4</span>Sign on other phones</h2>
+<p>Use this when someone who has to sign isn’t standing next to you, for example on the other unit or the other side of the lease. They get a notification, read the PJHA on their own phone and sign there. Their signature shows up on your form a few seconds later.</p>
+<ol class="steps">
+  <li>In Meeting attendance, tap <b class="ui">Sign on other phones…</b></li>
+  <li>Choose what they do:
+    <ul>
+      <li><b>They sign on their phone</b>: just that person signs.</li>
+      <li><b>They collect signatures from the people with them</b>: they pass their phone around and everyone with them signs. Good for a second crew.</li>
+    </ul></li>
+  <li>Type their first and last name (pick it from the list) and tap <b class="ui">Send request</b>.</li>
+  <li>Ask more people the same way, then tap <b class="ui">Done</b>.</li>
+</ol>
+<figure class="pair">
+  <div><img src="help/05-ask-dialog.jpg" width="390" height="780" alt="Sign on other phones screen: choose sign or collect, enter a name, Send request" loading="lazy"><figcaption>Pick who and how.</figcaption></div>
+  <div><img src="help/06-ask-sent.jpg" width="390" height="780" alt="The Asked list shows the person with Notification sent, plus Share link and Copy link buttons" loading="lazy"><figcaption>The Asked list shows if it went out.</figcaption></div>
+</figure>
+<h3>What the Asked list means</h3>
+<dl>
+  <dt>Notification sent</dt><dd>Their phone got the request. Wait for them to sign.</dd>
+  <dt>Notifications are off on their phone</dt><dd>Tap <b class="ui">Share link</b> and send them the link by text, or ask them to <a href="#notif">turn on notifications</a>.</dd>
+  <dt>Not found with app access</dt><dd>Check the spelling of the name. Only people who can sign in to the Boreal apps can be asked. Anyone else signs on your phone.</dd>
+</dl>
+<figure class="pair">
+  <div><img src="help/07-attendance-waiting.jpg" width="390" height="780" alt="Attendance list where Jordan Banks shows Waiting while asked to sign on their phone" loading="lazy"><figcaption>Waiting for their signature.</figcaption></div>
+  <div><img src="help/10-attendance-signed.jpg" width="390" height="780" alt="Attendance list where Jordan Banks now shows a signature, Signed on their phone" loading="lazy"><figcaption>Signed on their phone.</figcaption></div>
+</figure>
+<div class="tip"><b>Keep the form open</b> while you wait. Signatures come in while the form is on screen. If they sign while it’s closed, they show up when you open it again. A request lasts 24 hours after the last change.</div>
+<p>Only you can change the answers and send the form. If you change answers after asking, the other phones see the new version.</p>
+<p>If someone is next to you after all, tap their name and sign on your phone instead.</p>
+</section>
+
+<section id="asked">
+<h2><span class="n">5</span>When someone asks you to sign</h2>
+<ol class="steps">
+  <li>You get a notification: <b>Please sign the PJHA</b> (or <b>Collect PJHA signatures</b>). Tap it. Or open the link they sent you.</li>
+  <li>Read the PJHA. Tap <b class="ui">Show all</b> to see the whole thing.</li>
+  <li>Tap <b class="ui">Sign as (your name)</b>, sign, and tap <b class="ui">Save signature</b>.</li>
+  <li>If you were asked to collect signatures, tap <b class="ui">+ Add someone else’s signature</b> and hand your phone to each person with you.</li>
+</ol>
+<figure class="pair">
+  <div><img src="help/08-sign-page.jpg" width="390" height="780" alt="Sign the PJHA page showing who asked and a copy of the PJHA to read" loading="lazy"><figcaption>Read what you are signing.</figcaption></div>
+  <div><img src="help/09-sign-page-done.jpg" width="390" height="780" alt="Signatures part of the signing page with a saved signature and the message that it is on the other person's form now" loading="lazy"><figcaption>Done. It’s on their form now.</figcaption></div>
+</figure>
+<p>You can only add signatures on this page. You can’t change the answers or send the form. That stays with the person who asked you.</p>
+</section>
+
+<section id="notif">
+<h2><span class="n">6</span>Turn on notifications</h2>
+<p>Do this once on each phone, so you get signing requests.</p>
+<ol class="steps">
+  <li>Open Boreal Apps (<b>borealpd.com</b>) and sign in.</li>
+  <li>Tap <b class="ui">Turn on</b> in the <b>Turn on notifications</b> box.</li>
+  <li>When the phone asks, tap <b>Allow</b>.</li>
+  <li>To check it works, tap <b class="ui">Send me a test</b>.</li>
+</ol>
+<figure><img src="help/13-hub-notifications.jpg" width="390" height="780" alt="Boreal Apps hub with the Turn on notifications box and Turn on button" loading="lazy"><figcaption>The box at the top of Boreal Apps.</figcaption></figure>
+<div class="tip"><b>iPhone:</b> add Boreal Apps to your home screen first, open it from the home screen icon, then turn notifications on there. Apple only allows notifications that way.</div>
+<p>If you tapped <b>Block</b> by mistake, allow notifications for <b>borealpd.com</b> in your phone or browser settings.</p>
+</section>
+
+<section id="submit">
+<h2><span class="n">7</span>Send the form</h2>
+<ol class="steps">
+  <li>Tap <b class="ui">Submit</b> at the bottom.</li>
+  <li>If something is missing, the form jumps to it and marks it in red. Fix it and tap Submit again.</li>
+  <li>Keep the screen open while it says <b>Creating PDF…</b> and <b>Sending…</b></li>
+  <li>When it says <b>Form submitted</b>, it was emailed as a PDF. It lists who got it.</li>
+</ol>
+<figure class="pair">
+  <div><img src="help/02-required.jpg" width="390" height="780" alt="Form with required fields marked in red and This field is required" loading="lazy"><figcaption>Missing answers show in red.</figcaption></div>
+  <div><img src="help/11-submitted.jpg" width="390" height="780" alt="Form submitted box with Download PDF, Print, Start next form and See sent forms buttons" loading="lazy"><figcaption>Sent. Download the PDF if you need it.</figcaption></div>
+</figure>
+<ul>
+  <li>Tick <b>Send a copy to the wireline unit email</b> in Job details to also email the unit. Fill in the client email to send the client a copy.</li>
+  <li><b class="ui">Start next form</b> keeps your answers and clears the signatures, for the next job or shift.</li>
+  <li>If you tap Submit again with no changes, it asks you first, so nobody gets it twice by mistake.</li>
+</ul>
+</section>
+
+<section id="sent">
+<h2><span class="n">8</span>Sent forms on this phone</h2>
+<p>Tap <b>Sent forms on this phone</b> at the top of the form to see the PJHAs you sent from this phone, newest first.</p>
+<ul>
+  <li><b class="ui">Download PDF</b> or <b class="ui">Open</b> gets you a copy. <b class="ui">Share</b> sends it by text or email.</li>
+  <li>Forms are kept for <b>14 days</b>, then removed by themselves.</li>
+  <li>Only forms sent <b>from this phone</b> show here. A form sent from someone else’s phone is on their phone.</li>
+</ul>
+<figure><img src="help/12-sent.jpg" width="390" height="780" alt="Sent PJHAs page listing a sent form with Download PDF, Open and Remove buttons" loading="lazy"><figcaption>Proof it went out, and a copy of the PDF.</figcaption></figure>
+</section>
+
+<section id="problems">
+<h2><span class="n">9</span>If something goes wrong</h2>
+<dl>
+  <dt>It says “Not sent”</dt>
+  <dd>Usually no signal. Your form is still saved on the phone. Move to signal and tap Submit again. You can also download the PDF from that box.</dd>
+  <dt>It keeps sending me to the sign-in page, or says I don’t have access</dt>
+  <dd>Sign in with your Boreal account. If it still says no access, the office needs to turn on App access for you.</dd>
+  <dt>“You need signal once to sign in”</dt>
+  <dd>The first sign-in on a phone needs signal. After that, the form opens without signal for 7 days.</dd>
+  <dt>Signatures from another phone aren’t showing</dt>
+  <dd>Keep the form open with signal. Check the Asked list: if it says notifications are off, send them the link. A request lasts 24 hours. After that, ask again.</dd>
+  <dt>I didn’t get a notification to sign</dt>
+  <dd><a href="#notif">Turn on notifications</a> in Boreal Apps, or ask for the link instead.</dd>
+  <dt>I can’t find a form I sent</dt>
+  <dd>Look on the phone you sent it from, under Sent forms. Older than 14 days: ask the office for a copy.</dd>
+  <dt>Wrong person signed, or a signature looks bad</dt>
+  <dd>Tap the signature to sign again, or Remove it.</dd>
+</dl>
+<p style="margin-top:14px">Still stuck? Talk to your supervisor or the office.</p>
+<a class="back" href="./">← Back to the form</a>
+</section>
+</main>
+</body>
+</html>
