@@ -67,6 +67,7 @@ body.lock{overflow:hidden}
 .step{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
 .big{min-height:56px;font-size:18px;margin-top:14px}
 .kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.kind .ck{margin:0}.sm small.ext{color:var(--mut)}
+.nl input{margin-bottom:6px}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
 button{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
 button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
@@ -232,7 +233,7 @@ const S=[
  {id:"alt",l:"Bonnett’s Alternate Blaster on site",t:"name"},
  {id:"aCert",l:"Alternate Blaster Certificate #",t:"text"},
  {id:"aExp",l:"Alternate Blaster Expiry Date",t:"text",hint:"A date, or e.g. “See Blaster”"},
- {id:"exZone",l:"Workers authorized by blaster to work in the 45 m exclusion zone during arming and/or disarming where immediate rigging of the explosive device in and out of wellbore is required",t:"textarea",hint:"Enter name(s)"},
+ {id:"exZone",l:"Workers authorized by blaster to work in the 45 m exclusion zone during arming and/or disarming where immediate rigging of the explosive device in and out of wellbore is required",t:"names",hint:"Pick from the list or type a name"},
  {id:"signage",l:"Perforating signage",t:"checks",pre:1,o:["Posted in appropriate areas (lease entrance/between unit and wellhead)"]},
  {id:"rf",l:"Radio frequency (RF) monitoring",t:"checks",o:["All devices (e.g. cell phones, wireless home phones, two way radios, GPS, vehicle tracking devices and vehicles equipped with OnStar) are turned off or moved to a safe distance","RF safe detonators used"]},
  {id:"gens",show:["rf","!RF safe detonators used"],l:"Generators (Bonnett’s, rig company & all others connected to well)",t:"checks",o:["All generators must be turned off and remain off until advised by Blaster"]},
@@ -257,6 +258,7 @@ function body(f){
     case "select":return `<select name="${id}" id="${id}"><option value="">Please select</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
     case "textarea":return `<textarea name="${id}" id="${id}"></textarea>`;
     case "name":return nameIn(id);
+    case "names":return `<div class="nl">${Array.from({length:12},(_,i)=>`<input type="text" name="${id}" data-multi="${i}" placeholder="Full name" autocomplete="off" list="dlNames"${i?" hidden":""}>`).join("")}<button type="button" class="add" data-addname>+ Add name</button></div>`;
     case "signer":return `<div class="card"><button type="button" class="signer" data-sign="${id}"></button></div>`;
     case "att":return `<div id="attList"></div><button type="button" class="add" id="addAtt">+ Add signature</button>`;
     case "checks":case "radio":{
@@ -278,6 +280,7 @@ function paint(){
 }
 const vals=n=>[...frm.querySelectorAll(`[name="${n}"]`)].filter(e=>(e.type!="checkbox"&&e.type!="radio")||e.checked).map(e=>e.value).filter(v=>v!=="");
 function shows(){
+  frm.querySelectorAll(".nl").forEach(g=>{const ins=[...g.querySelectorAll("input")];ins.forEach((e,i)=>{e.hidden=i>0&&!e.value&&!e.dataset.open});g.querySelector("[data-addname]").hidden=ins.every(e=>!e.hidden)});
   frm.querySelectorAll("[data-show]").forEach(el=>{const[n,v]=el.dataset.show.split("|");const x=vals(n);el.hidden=v=="*"?!x.length:v[0]=="!"?x.includes(v.slice(1)):!x.includes(v)});
 }
 
@@ -345,14 +348,15 @@ frm.addEventListener("click",e=>{
   if(s){const f=all.find(f=>f.id==s.dataset.sign);openSign({kind:"signer",id:f.id,title:f.l})}
   else if(a)openSign({kind:"att",i:+a.dataset.att});
   else if(e.target.closest("#addAtt"))openSign({kind:"att",i:atts.length});
+  else if(e.target.closest("[data-addname]")){const n=e.target.closest(".nl").querySelector("input[hidden]");if(n){n.dataset.open=1;shows();n.focus()}}
   else if(r){if(r.dataset.arm){atts.splice(+r.dataset.rm,1);paint();save()}else{r.dataset.arm=1;r.textContent="Confirm";setTimeout(()=>{if(r.isConnected){delete r.dataset.arm;r.textContent="Remove"}},3000)}}
 });
 
 /* autosave */
 const status=document.getElementById("status");let t;
-function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else st[e.name]=e.value});return{st,signers,atts,autoEmail,day:today()}}
+function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else if(e.dataset.multi!=null){st[e.name]=st[e.name]||[];st[e.name][+e.dataset.multi]=e.value}else st[e.name]=e.value});return{st,signers,atts,autoEmail,day:today()}}
 function save(){clearTimeout(t);t=setTimeout(()=>{lastDay=today();try{buildReport()}catch(_){}try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status.textContent="Saved on this device "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(_){status.textContent="Can’t save on this device – finish before closing"}},300)}
-function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=Array.isArray(v)&&v.includes(e.value);else if(!Array.isArray(v))e.value=v})}
+function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.dataset.multi!=null){const a=Array.isArray(v)?v:String(v||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean);e.value=a[+e.dataset.multi]||""}else if(!Array.isArray(v))e.value=v})}
 function today(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 function defaults(){
   frm.date.value=today();
@@ -383,13 +387,14 @@ const PEOPLE_URL=SUBMIT_URL?SUBMIT_URL.replace(/\/submit$/,"/people"):"",PKEY="p
 let people={names:[],units:[]};
 /* earlier answers: each text box offers what was typed in it on this phone's last forms (newest first) */
 const HKEY="pjha-history",HMAX=15;let hist={};try{hist=JSON.parse(localStorage.getItem(HKEY))||{}}catch(_){}
-const histBoxes=()=>[...frm.querySelectorAll('input[type=text],input[type=email],input[type=tel]')].filter(e=>!/_(first|last)$/.test(e.name)&&e.name!="unit"&&e.name!="unit2");
+const histBoxes=()=>[...frm.querySelectorAll('input[type=text],input[type=email],input[type=tel]')].filter(e=>!/_(first|last)$/.test(e.name)&&e.name!="unit"&&e.name!="unit2"&&e.dataset.multi==null);
 function histLists(){let h="";histBoxes().forEach(e=>{const id="h_"+e.name;e.setAttribute("list",id);h+=`<datalist id="${id}">${ops(hist[e.name]||[])}</datalist>`});$("dlHist").innerHTML=h;fillLists(people)}
 function remember(){
   const add=(k,v)=>{v=String(v||"").trim().replace(/\s+/g," ");if(!v||v.length>200)return;hist[k]=[v,...(hist[k]||[]).filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,HMAX)};
   histBoxes().forEach(e=>{if(!e.closest("[hidden]"))add(e.name,e.value)});
   ["unit","unit2"].forEach(n=>add("__units",frm[n].value));
   all.filter(f=>f.t=="name").forEach(f=>add("__names",`${frm[f.id+"_first"].value} ${frm[f.id+"_last"].value}`));
+  all.filter(f=>f.t=="names").forEach(f=>vals(f.id).forEach(v=>add("__names",v)));
   [...Object.values(signers),...atts].forEach(d=>{if(d){add("__names",d.first+" "+d.last);if(d.ext)add("__company",d.company)}});
   try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(_){}histLists();
 }
