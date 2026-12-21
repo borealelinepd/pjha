@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sent PJHAs – Bonnett’s PJHA Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the form (index.html): deep ink header, hi-vis orange accent, white sheets on light grey. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ed,#101419);--card:light-dark(#fff,#1a2027);--ink:light-dark(#141920,#e7eaed);--mut:light-dark(#5b6470,#9aa4af);--line:light-dark(#d9ddd8,#2c343d);--acc:#ff6b1a;--accInk:light-dark(#b8460a,#ff9a5c);--head:light-dark(#18232f,#0a0f14);--bad:light-dark(#c0261a,#ff7a6e);--ok:light-dark(#1f7a3a,#6fd08c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+header{background:var(--head);color:#fff;padding:24px max(5vw,16px) 22px;border-bottom:5px solid var(--acc);display:flex;gap:18px;align-items:center}
+.logo{flex:none;width:clamp(80px,14vw,120px);background:#fff;border-radius:8px;padding:6px}
+@media(max-width:480px){header{flex-direction:column;align-items:flex-start}}
+header h1{font:700 clamp(28px,5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+header p{margin:0;color:#b9c3cd;font-size:15px;max-width:640px}
+header a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px)}
+.note{font-size:14px;color:var(--mut);margin:0 0 14px}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:14px clamp(14px,3vw,22px);margin-bottom:12px}
+.item h2{font:700 22px/1.15 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.item .sub{color:var(--mut);font-size:15px;margin:0 0 6px}
+.item .ok{color:var(--ok);font-weight:600;font-size:15px;margin:0}
+.item .to{overflow-wrap:anywhere;font-size:14px;color:var(--mut);margin:2px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,a.btn{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.pri,a.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
+button.rm{color:var(--bad);margin-left:auto}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.empty{background:var(--card);border:1px dashed var(--mut);border-radius:10px;padding:22px;text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-left:6px;color:var(--mut);vertical-align:middle}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="Boreal E-line Pump Down" src="logo.png">
+  <div><h1>Sent PJHAs</h1>
+  <p>Forms sent from this phone, newest first. Tap Download PDF to get a copy.</p>
+  <p style="margin-top:8px"><a href="./">← Back to the form</a></p><p id="who" hidden></p></div>
+</header>
+<main>
+  <p class="note" id="note"></p>
+  <div id="list"><p class="note">Loading…</p></div>
+</main>
+<script src="sent-store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),list=$("list");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDay=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||"");return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{weekday:"short",year:"numeric",month:"short",day:"numeric"}):v||"No date"};
+const fmtWhen=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const canShare=f=>{try{return!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(_){return false}};
+let items=[];
+$("note").textContent=`Kept on this phone only, so forms sent from another phone won’t show here. The last ${PjhaSent.KEEP} forms are kept, for up to ${PjhaSent.DAYS} days.`;
+function card(e){
+  const head=[e.client,e.pad].filter(Boolean).join(" · ")||"PJHA";
+  const sub=[fmtDay(e.date),e.units?"Unit "+e.units:""].filter(Boolean).join(" · ");
+  return `<article class="item" data-id="${esc(e.id)}"><h2>${esc(head)}${e.test?'<span class="tag">test mode</span>':""}</h2>
+  <p class="sub">${esc(sub)}</p>
+  <p class="ok">✓ Sent ${esc(fmtWhen(e.sentAt))}</p>
+  ${e.sentTo&&e.sentTo.length?`<p class="to">Emailed to ${esc(e.sentTo.join(", "))}</p>`:""}
+  <div class="acts"><button type="button" class="pri" data-act="dl">Download PDF</button><button type="button" data-act="open">Open</button>${e.pdf&&canShare(new File([e.pdf],e.filename||"PJHA.pdf",{type:"application/pdf"}))?'<button type="button" data-act="share">Share</button>':""}<button type="button" class="rm" data-act="rm">Remove</button></div></article>`;
+}
+function draw(){
+  list.innerHTML=items.length?items.map(card).join(""):`<div class="empty"><b>No sent forms on this phone yet.</b><br>After you tap Submit and the form is emailed, it shows up here with its PDF.</div>`;
+}
+function load(){PjhaSent.list().then(a=>{items=a;draw()}).catch(e=>{list.innerHTML=`<div class="empty">Can’t read the sent forms on this phone (${esc(e&&e.message||"storage blocked")}).</div>`})}
+function blobUrl(e){return URL.createObjectURL(e.pdf)}
+list.addEventListener("click",async ev=>{
+  const b=ev.target.closest("button[data-act]");if(!b)return;
+  const el=b.closest(".item"),e=items.find(x=>x.id===el.dataset.id);if(!e)return;
+  const act=b.dataset.act,name=e.filename||"PJHA.pdf";
+  if(act==="dl"){const u=blobUrl(e),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  else if(act==="open"){const u=blobUrl(e);const w=window.open(u,"_blank");if(!w)location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  else if(act==="share"){try{await navigator.share({files:[new File([e.pdf],name,{type:"application/pdf"})],title:name})}catch(_){}}
+  else if(act==="rm"){
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to remove";setTimeout(()=>{b.dataset.arm="";b.textContent="Remove"},4000);return}
+    await PjhaSent.remove(e.id).catch(()=>{});load();
+  }
+});
+load();
+}
+</script>
+<script>window.BOREAL_SIGNIN={signinPage:'https://borealpd.com/signin/',bar:false}</script>
+<script src="boreal-signin.js"></script>
+<script>addEventListener("borealsignin",e=>{const w=document.getElementById("who"),u=e.detail;w.hidden=!u;if(u)w.textContent="Signed in as "+(u.name||u.email)});
+if(window.BorealSignin&&BorealSignin.user)dispatchEvent(new CustomEvent("borealsignin",{detail:BorealSignin.user}));</script>
+</body>
+</html>
