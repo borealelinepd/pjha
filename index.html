@@ -182,8 +182,7 @@ const S=[
  {id:"client",l:"Client",t:"text",req:1},
  {id:"pad",l:"PAD LSD",t:"text",req:1},
  {id:"crane",l:"Crane Company",t:"text"},
- {id:"sendUnit",l:"",rl:"Email to unit",t:"checks",o:["Send a copy to the wireline unit email"]},
- {id:"unitEmail",l:"Wireline Unit Email",t:"email",req:1,show:["sendUnit","*"],hint:"Fills in from the unit number, e.g. borealpd{unit#}@bonnettsenergy.com"},
+ {id:"unitEmail",l:"Wireline Unit Email",t:"email",req:1,hint:"Fills in from the unit number, e.g. borealpd{unit#}@bonnettsenergy.com"},
  {id:"clientEmail",l:"Client Email (for Safety Documents)",t:"email"}]},
 {id:"general",t:"General safety items discussed at jobsite",f:[
  {id:"hazards",nopre:["Steam systems – avoid areas where steam clouds are (e.g. low visibility & burns)","Powerline/Utility Stations"],l:"All known site specific hazards have been identified (prior to commencing work/task)",t:"checks",req:1,pre:1,other:1,o:["Pinch points – do not place body parts in these areas","Underfoot conditions are uneven or slippery – mark/flag/avoid these areas","Cords, cables, hoses, tools or equipment are tripping hazards – remove from pathway or avoid stepping over","Designated smoking area","Spotting vehicles – use hand signals as per IRP 12","Ground Stability","Congested work area – avoid striking against objects including overhead while standing from a sitting or knelt position","Elevated surfaces – use 3 point contact when entering or exiting","Overhead loads – do not walk or stand underneath, be aware of swing paths","Rotating equipment – do not enter areas without proper guards","High pressure lines – do not stand near or walk over","Fatigue – adequate rest breaks must be provided","Steam systems – avoid areas where steam clouds are (e.g. low visibility & burns)","Effective Communication","Powerline/Utility Stations"]},
@@ -642,7 +641,7 @@ sb.addEventListener("click",async()=>{
     if(!SUBMIT_URL){remember();T.textContent="PDF ready";msg.textContent="Sending isn’t set up yet, so nothing was emailed. Download or print the PDF below."}
     else{
       setBusy("Sending…","Keep this screen open");
-      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("sendUnit").length?(vals("unitEmail")[0]||""):"",clientEmail:vals("clientEmail")[0]||"",record:record()};
+      const body={filename:fname(),subject:`PJHA – ${[gv("client"),gv("pad"),gv("date"),gv("units")?"Unit "+gv("units"):""].filter(Boolean).join(" – ")}`,body:text(),pdf:lastPdf.b64,unitEmail:vals("unitEmail")[0]||"",clientEmail:vals("clientEmail")[0]||"",record:record()};
       const r=await fetch(SUBMIT_URL,{method:"POST",body:JSON.stringify(body)});
       let j={};try{j=await r.json()}catch(_){throw new Error("The email service didn’t answer properly")}
       if(!j.ok)throw new Error(j.error||"The email service refused it");
