@@ -301,7 +301,7 @@ function openSign(c){
   smF.value=d?d.first:"";smL.value=d?d.last:"";smE.textContent="";smE1.textContent="";
   $("smK").hidden=c.kind!="att";setKind(c.kind=="att"&&d&&d.ext?"ext":"emp");smCoI.value=d&&d.company||"";
   prev=d?d.sig:null;dirty=false;
-  M.hidden=false;document.body.classList.add("lock");step(1);
+  M.hidden=false;document.body.classList.add("lock");step(1);awake(true);
   if(!d)smF.focus({preventScroll:true});
 }
 const smCoI=$("smCoI"),isExt=()=>cur&&cur.kind=="att"&&document.querySelector('[name="smKind"]:checked').value=="ext";
@@ -320,7 +320,17 @@ smF.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();smL.foc
 smL.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();if(isExt()&&!smCoI.value.trim())smCoI.focus();else toPad()}});
 smCoI.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();toPad()}});smCoI.addEventListener("input",()=>smE1.textContent="");
 $("smBack").addEventListener("click",()=>{step(1);smE1.textContent=""});
-function closeSign(){M.hidden=true;document.body.classList.remove("lock");cur=null}
+function closeSign(){M.hidden=true;document.body.classList.remove("lock");cur=null;awake(false)}
+// Keep the screen on while the signing screen is open (phones let a page ask for this; ignored where not supported).
+let wakeLock=null;
+async function awake(on){
+  try{
+    if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null});if(M.hidden)awake(false)}
+    else if(!on&&wakeLock){const w=wakeLock;wakeLock=null;await w.release()}
+  }catch(_){}
+}
+// The phone drops the lock when the app is put away; ask again when it comes back with the sheet still open.
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&!M.hidden)awake(true)});
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener("pointerdown",e=>{on=true;dirty=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}[lx,ly]=pt(e);cx.beginPath();cx.arc(lx,ly,1.2,0,7);cx.fill();e.preventDefault()});
 cv.addEventListener("pointermove",e=>{if(!on)return;const[x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y;e.preventDefault()});
