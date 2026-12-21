@@ -51,6 +51,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .signer img{max-width:100%;max-height:52px}
 .rm{flex:none;padding:0 12px;color:var(--bad)}
 .add{width:100%;border:2px dashed var(--acc);color:var(--accInk);background:transparent;font-size:16px;min-height:52px}
+.add.alt{margin-top:8px;border-style:solid;border-width:1px;border-color:var(--line);color:var(--ink)}
+#askSum{margin:8px 0 0}
+.rqBody{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:12px}
+.rqBody .kind{grid-template-columns:1fr}
+.rqL{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.rqL h3{font:700 18px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.rqP{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rqP>span:first-child{flex:1}.rqP small{display:block;color:var(--mut)}.rqP .st{max-width:55%;font-weight:600;font-size:14px;text-align:right}
+.rqP .ok{color:var(--ok,#1f7a3a)}.rqP .wn{color:var(--accInk)}
+.rqLink{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sm{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,12px) calc(10px + env(safe-area-inset-bottom));height:100dvh}
 .smTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .smTop b{font:700 22px "Barlow Condensed",sans-serif}
@@ -152,6 +162,7 @@ body>*:not(#report){display:none!important}
     <div id="smCo" hidden><label class="lab" for="smCoI" style="margin-top:12px">Company</label><input type="text" id="smCoI" autocomplete="off" enterkeyhint="go" list="dlCo"></div>
     <div class="err" id="smE1" role="alert"></div>
     <button type="button" class="pri big" id="smGo">Sign →</button>
+    <button type="button" class="big" id="smAsk" hidden>Ask them to sign on their phone</button>
   </div>
   <div class="step" id="st2" hidden>
     <div class="who"><span>Signing as <b id="smWho"></b></span><button type="button" id="smBack">Edit name</button></div>
@@ -159,6 +170,19 @@ body>*:not(#report){display:none!important}
     <div class="pad"><canvas aria-label="Signature area"></canvas><span class="ln"></span><span class="ph">Sign above the line</span></div>
     <div class="err" id="smE" role="alert"></div>
     <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
+  </div>
+</div>
+<div class="sm" id="rq" hidden role="dialog" aria-modal="true" aria-labelledby="rqT">
+  <div class="smTop"><b id="rqT">Sign on other phones</b><button type="button" id="rqX">Done</button></div>
+  <div class="rqBody">
+    <p class="hint" style="margin:0 0 6px">They get a notification that opens this PJHA on their phone, to read and sign. Signatures show up on your form as soon as they’re saved. Only you can change the answers and send the form.</p>
+    <div class="kind" role="radiogroup" aria-label="What they do"><label class="ck"><input type="radio" name="rqMode" value="sign" checked><span>They sign on their phone</span></label><label class="ck"><input type="radio" name="rqMode" value="collect"><span>They collect signatures from the people with them</span></label></div>
+    <label class="lab" for="rqN">Name (Bonnett’s employee)</label><input type="text" id="rqN" autocomplete="off" list="dlNames" enterkeyhint="send" placeholder="First and last name">
+    <div class="err" id="rqE" role="alert"></div>
+    <button type="button" class="pri big" id="rqGo">Send request</button>
+    <div class="rqL" id="rqL" hidden><h3>Asked</h3><div id="rqList"></div>
+      <p class="hint" style="margin-top:10px">No notification on their phone? Send them the link instead (they need the Boreal sign-in).</p>
+      <div class="rqLink"><button type="button" id="rqShare">Share link</button><button type="button" id="rqCopy">Copy link</button></div></div>
   </div>
 </div>
 <datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist><datalist id="dlCo"></datalist><div id="dlHist" hidden></div>
@@ -249,13 +273,13 @@ const S=[
 {id:"attendance",t:"Meeting attendance record",f:[
  {id:"att",l:"Attendees",t:"att",req:1,hint:"Everyone at the meeting signs. Employees absent from the meeting must read the minutes above and add their name and signature here."}]}];
 
-let lastDay="";const KEY="pjha-draft-v3",frm=document.getElementById("frm");let signers={},atts=[];
+let lastDay="";const KEY="pjha-draft-v3",frm=document.getElementById("frm");let signers={},atts=[],signReq=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const all=S.flatMap(s=>s.f);
 
 function opt(f,o,type){return `<label class="ck"><input type="${type}" name="${f.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`}
 function nameIn(id){return `<div class="two"><input type="text" name="${id}_first" placeholder="First" autocomplete="off" list="dlNames"><input type="text" name="${id}_last" placeholder="Last" autocomplete="off"></div>`}
-function chip(d,empty){const co=d&&d.ext?`<small class="ext">Outside the company${d.company?" – "+esc(d.company):""}</small>`:"";if(d&&!d.sig)return `<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>Tap to sign</small></span><span class="im">Sign</span>`;return d&&d.sig?`<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>Tap to change</small></span><span class="im"><img alt="Signature of ${esc(d.first+" "+d.last)}" src="${d.sig}"></span>`:`<span><b>${empty}</b><small>Tap to add name &amp; signature</small></span><span class="im">Sign</span>`}
+function chip(d,empty){const co=d&&d.ext?`<small class="ext">Outside the company${d.company?" – "+esc(d.company):""}</small>`:"";if(d&&!d.sig)return `<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>${d.wait?"Asked to sign on their phone – or tap to sign here":"Tap to sign"}</small></span><span class="im">${d.wait?"Waiting…":"Sign"}</span>`;return d&&d.sig?`<span><b>${esc(d.first+" "+d.last)}</b>${co}<small>${d.by?(d.by.toLowerCase()==(d.first+" "+d.last).toLowerCase()?"Signed on their phone":"Signed on "+esc(d.by)+"’s phone")+" · tap to change":"Tap to change"}</small></span><span class="im"><img alt="Signature of ${esc(d.first+" "+d.last)}" src="${d.sig}"></span>`:`<span><b>${empty}</b><small>Tap to add name &amp; signature</small></span><span class="im">Sign</span>`}
 function body(f){
   const id=f.id;
   switch(f.t){
@@ -264,7 +288,7 @@ function body(f){
     case "name":return nameIn(id);
     case "names":return `<div class="nl">${Array.from({length:12},(_,i)=>`<input type="text" name="${id}" data-multi="${i}" placeholder="Full name" autocomplete="off" list="dlNames"${i?" hidden":""}>`).join("")}<button type="button" class="add" data-addname>+ Add name</button></div>`;
     case "signer":return `<div class="card"><button type="button" class="signer" data-sign="${id}"></button></div>`;
-    case "att":return `<div id="attList"></div><button type="button" class="add" id="addAtt">+ Add signature</button>`;
+    case "att":return `<div id="attList"></div><button type="button" class="add" id="addAtt">+ Add signature</button><button type="button" class="add alt" id="askAtt">Sign on other phones…</button><p class="hint" id="askSum" hidden></p>`;
     case "checks":case "radio":{
       const ty=f.t=="radio"?"radio":"checkbox",os=f.other?[...f.o,OTHER]:f.o;
       return `<div class="opts${f.row?" row":""}">${os.map(o=>opt(f,o,ty)).join("")}</div>`+(f.other?`<div class="sub" data-show="${id}|${OTHER}"><input type="text" name="${id}_other" placeholder="Describe other"></div>`:"");}
@@ -309,7 +333,7 @@ function openSign(c){
   if(!d)smF.focus({preventScroll:true});
 }
 const smCoI=$("smCoI"),isExt=()=>cur&&cur.kind=="att"&&document.querySelector('[name="smKind"]:checked').value=="ext";
-function setKind(k){document.querySelectorAll('[name="smKind"]').forEach(r=>r.checked=r.value==k);$("smCo").hidden=k!="ext";if(k=="ext")smF.removeAttribute("list");else smF.setAttribute("list","dlNames")}
+function setKind(k){document.querySelectorAll('[name="smKind"]').forEach(r=>r.checked=r.value==k);$("smCo").hidden=k!="ext";$("smAsk").hidden=!(cur&&cur.kind=="att"&&k!="ext"&&SIGN_API);if(k=="ext")smF.removeAttribute("list");else smF.setAttribute("list","dlNames")}
 document.querySelectorAll('[name="smKind"]').forEach(r=>r.addEventListener("change",()=>{setKind(r.value);smE1.textContent="";(r.value=="ext"&&smF.value&&smL.value?smCoI:smF).focus({preventScroll:true})}));
 function toPad(){
   const first=smF.value.trim(),last=smL.value.trim();
@@ -353,7 +377,7 @@ document.getElementById("smS").addEventListener("click",()=>{
   const first=smF.value.trim(),last=smL.value.trim();
   if(!first||!last){step(1);smE1.textContent="Enter first and last name.";return}
   const sig=exportSig();if(!sig){smE.textContent="Please sign in the box.";return}
-  const d={first,last,sig};if(isExt()){d.ext=true;d.company=smCoI.value.trim()}
+  const d={first,last,sig};if(isExt()){d.ext=true;d.company=smCoI.value.trim()}if(cur.kind=="att"&&atts[cur.i]&&atts[cur.i].rid)d.rid=atts[cur.i].rid;
   if(cur.kind=="att"){atts[cur.i]=d;frm.querySelector('.f[data-id="att"]').classList.remove("bad")}else signers[cur.id]=d;
   closeSign();paint();save();
 });
@@ -368,9 +392,9 @@ frm.addEventListener("click",e=>{
 
 /* autosave */
 const status=document.getElementById("status");let t;
-function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else if(e.dataset.multi!=null){st[e.name]=st[e.name]||[];st[e.name][+e.dataset.multi]=e.value}else st[e.name]=e.value});return{st,signers,atts,autoEmail,day:today()}}
+function snapshot(){const st={};frm.querySelectorAll("[name]").forEach(e=>{if(e.type=="checkbox"||e.type=="radio"){st[e.name]=st[e.name]||[];if(e.checked)st[e.name].push(e.value)}else if(e.dataset.multi!=null){st[e.name]=st[e.name]||[];st[e.name][+e.dataset.multi]=e.value}else st[e.name]=e.value});return{st,signers,atts,autoEmail,signReq,day:today()}}
 function save(){clearTimeout(t);t=setTimeout(()=>{lastDay=today();try{buildReport()}catch(_){}try{localStorage.setItem(KEY,JSON.stringify(snapshot()));status.textContent="Saved on this device "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(_){status.textContent="Can’t save on this device – finish before closing"}},300)}
-function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.dataset.multi!=null){const a=Array.isArray(v)?v:String(v||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean);e.value=a[+e.dataset.multi]||""}else if(!Array.isArray(v))e.value=v})}
+function restore(d){signers=d.signers||{};atts=d.atts||[];autoEmail=d.autoEmail||"";signReq=d.signReq||null;for(const[n,v]of Object.entries(d.st||{}))frm.querySelectorAll(`[name="${n}"]`).forEach(e=>{if(e.type=="checkbox"||e.type=="radio")e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.dataset.multi!=null){const a=Array.isArray(v)?v:String(v||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean);e.value=a[+e.dataset.multi]||""}else if(!Array.isArray(v))e.value=v})}
 function today(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 function defaults(){
   frm.date.value=today();
@@ -379,7 +403,7 @@ function defaults(){
 let autoEmail="";
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(_){}
 function nextForm(){
-  for(const k in signers)signers[k].sig="";atts.forEach(a=>a.sig="");
+  for(const k in signers)signers[k].sig="";atts.forEach(a=>{a.sig="";delete a.by;delete a.wait});signReq=null;
   frm.date.value=today();
 }
 if(saved){restore(saved);if(saved.day!==today()){nextForm();status.textContent="Ready for today – signatures cleared"}else status.textContent="Draft restored"}else defaults();
@@ -682,8 +706,95 @@ cb.addEventListener("click",()=>{
   if(!arm){arm=true;cb.textContent="Tap again to clear";cb.style.borderColor="var(--bad)";setTimeout(()=>{arm=false;cb.textContent="Clear form";cb.style.borderColor=""},4000);return}
   arm=false;cb.textContent="Clear form";cb.style.borderColor="";
   try{localStorage.removeItem(KEY)}catch(_){}
-  frm.reset();signers={};atts=[];autoEmail="";defaults();tidy("Form cleared");
+  frm.reset();signers={};atts=[];signReq=null;autoEmail="";defaults();tidy("Form cleared");
 });
+
+/* Signatures from other phones (Boreal API /pjha/sign/..., repo boreal-api src/apps/pjha-sign.js).
+   "Sign on other phones…" asks a person by name: they get a notification (turned on from the hub, borealpd.com)
+   that opens sign.html for this PJHA, to read it and sign ("sign") or to collect signatures from the people with
+   them ("collect"). Their signatures come back here: the form asks every few seconds while it is open.
+   signReq (saved with the draft) = { id, link, asked: [{name, mode, st}], got: {signatureId: time} }. */
+const SIGN_API=SUBMIT_URL?SUBMIT_URL.replace(/\/submit$/,"/sign"):"";
+const rq=$("rq"),rqN=$("rqN"),rqE=$("rqE");
+function formCopy(){
+  const logo=document.querySelector(".logo").src,B=blocks(),i=B.findIndex(b=>b.h.indexOf("<h2>Meeting attendance")===0);
+  return (i<0?B:B.slice(0,i)).map(b=>`<div class="bk">${b.h}</div>`).join("").split(logo).join(new URL("logo.png",location.href).href);
+}
+const ST={sent:["Notification sent","ok"],nophone:["Notifications are off on their phone – send the link","wn"],notfound:["Not found with app access – check the name, or send the link","wn"],err:["Couldn’t ask – try again","wn"]};
+function drawAsk(){
+  const L=signReq&&signReq.asked||[];
+  $("rqL").hidden=!(signReq&&signReq.id);
+  $("rqList").innerHTML=L.map(a=>`<div class="rqP"><span><b>${esc(a.name)}</b><small>${a.mode=="collect"?"Collecting signatures":"Signing on their phone"}</small></span><span class="st ${(ST[a.st]||ST.sent)[1]}">${esc((ST[a.st]||ST.sent)[0])}</span></div>`).join("");
+  const sum=$("askSum"),n=atts.filter(a=>a.by).length;
+  sum.hidden=!L.length;sum.textContent=L.length?`Asked on other phones: ${L.map(a=>a.name).join(", ")}.${n?` ${n} signed so far.`:""}${signReq&&signReq.ended?" (Request ended – ask again if needed.)":""}`:"";
+}
+async function api(path,opt){
+  const r=await fetch(SIGN_API+path,{credentials:"include",...opt});
+  if(r.status===401){if(window.BorealSignin)BorealSignin.check(true);throw new Error("Please sign in to the Boreal apps first")}
+  let j={};try{j=await r.json()}catch(_){throw new Error("The server didn’t answer properly")}
+  if(!j.ok){const e=new Error(j.error||"The server refused it");e.code=j.code;e.status=r.status;throw e}
+  return j;
+}
+let lastCopy="";
+async function ask(people){
+  const form=formCopy();
+  const j=await api("/ask",{method:"POST",body:JSON.stringify({id:signReq&&!signReq.ended?signReq.id:undefined,form,people})});
+  lastCopy=form;
+  if(!signReq||signReq.id!==j.id)signReq={id:j.id,link:j.link,asked:[],got:signReq&&signReq.got||{}};
+  for(const p of j.people){const st=!p.found?"notfound":p.sent?"sent":"nophone";signReq.asked=signReq.asked.filter(a=>a.name.toLowerCase()!=p.name.toLowerCase());signReq.asked.push({name:p.name,mode:p.mode,st})}
+  save();drawAsk();poll(true);return j;
+}
+function merge(sigs){
+  let n=0;
+  for(const s of sigs){
+    if(signReq.got[s.id]===s.ts)continue;signReq.got[s.id]=s.ts;
+    const key=(s.first+" "+s.last).toLowerCase().replace(/\s+/g," ").trim();
+    const d={first:s.first,last:s.last,sig:s.sig,rid:s.id,by:s.by||"another phone"};if(s.ext){d.ext=true;d.company=s.company}
+    const i=atts.findIndex(a=>a.rid===s.id||(a.first+" "+a.last).toLowerCase().replace(/\s+/g," ").trim()===key);
+    if(i>=0)atts[i]=d;else atts.push(d);n++;
+  }
+  if(n){paint();save();frm.querySelector('.f[data-id="att"]').classList.remove("bad");status.textContent=`${n} new signature${n>1?"s":""} from other phones`}
+}
+let polling=null,syncing=false;
+async function sync(){
+  if(!signReq||!signReq.id||signReq.ended||syncing||document.visibilityState!="visible"||navigator.onLine===false)return;
+  syncing=true;
+  try{
+    let form;try{form=formCopy()}catch(_){}
+    const j=await api("/sync",{method:"POST",body:JSON.stringify({id:signReq.id,...(form&&form!==lastCopy?{form}:{})})});
+    if(form)lastCopy=form;merge(j.sigs||[]);drawAsk();
+  }catch(e){if(e.code=="gone"||e.status==403){signReq.ended=true;save();drawAsk()}}
+  finally{syncing=false}
+}
+function poll(now){if(!polling&&signReq&&signReq.id&&!signReq.ended)polling=setInterval(sync,8000);if(now)sync()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")sync()});
+function openAsk(name){rqE.textContent="";rqN.value=name||"";rq.hidden=false;document.body.classList.add("lock");drawAsk();if(!name)rqN.focus({preventScroll:true})}
+function closeAsk(){rq.hidden=true;document.body.classList.remove("lock");paint()}
+$("rqX").addEventListener("click",closeAsk);
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!rq.hidden)closeAsk()});
+async function sendAsk(){
+  const name=rqN.value.replace(/\s+/g," ").trim(),mode=document.querySelector('[name="rqMode"]:checked').value;
+  if(!name.includes(" ")){rqE.textContent="Enter their first and last name.";rqN.focus();return}
+  const go=$("rqGo");go.disabled=true;go.textContent="Sending…";rqE.textContent="";
+  try{
+    const j=await ask([{name,mode}]);rqN.value="";
+    if(mode=="sign"&&j.people[0]&&j.people[0].found){const i=name.indexOf(" "),f=name.slice(0,i),l=name.slice(i+1);if(!atts.some(a=>(a.first+" "+a.last).toLowerCase()==name.toLowerCase())){atts.push({first:f,last:l,sig:"",wait:true});paint();save()}}
+  }catch(e){rqE.textContent=e.message||"Couldn’t send the request"}
+  finally{go.disabled=false;go.textContent="Send request"}
+}
+$("rqGo").addEventListener("click",sendAsk);
+rqN.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();sendAsk()}});
+$("rqShare").addEventListener("click",async()=>{if(!signReq)return;const u=signReq.link;try{if(navigator.share){await navigator.share({title:"Please sign the PJHA",text:"Open this to read and sign today’s PJHA:",url:u});return}}catch(_){return}try{await navigator.clipboard.writeText(u);rqE.textContent="Link copied."}catch(_){prompt("Copy this link:",u)}});
+$("rqCopy").addEventListener("click",async()=>{if(!signReq)return;try{await navigator.clipboard.writeText(signReq.link);rqE.textContent="Link copied."}catch(_){prompt("Copy this link:",signReq.link)}});
+frm.addEventListener("click",e=>{if(e.target.closest("#askAtt")){if(!SIGN_API)return;openAsk("")}});
+$("smAsk").addEventListener("click",async()=>{
+  const first=smF.value.trim(),last=smL.value.trim();
+  if(!first||!last){smE1.textContent="Enter first and last name.";(first?smL:smF).focus();return}
+  const i=cur.i;atts[i]={first,last,sig:"",wait:true};closeSign();paint();save();
+  openAsk(first+" "+last);document.querySelector('[name="rqMode"][value="sign"]').checked=true;sendAsk();
+});
+if(!SIGN_API)$("askAtt").hidden=true;
+drawAsk();poll(true);
 }
 </script>
 <script>window.BOREAL_SIGNIN={signinPage:'https://borealpd.com/signin/',bar:false}</script>
