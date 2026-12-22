@@ -1,0 +1,106 @@
+/* Shared look for the Safety app pages (safety.html, hazard.html, safestart.html).
+   Copied from the PJHA form (index.html) so all three forms look the same; index.html keeps its own copy. */
+/* VOICE: plain, field-ready safety paperwork — fast to tick through in gloves on a phone
+   IDEA: the carbon-copy PJHA pad on the unit dash, made digital
+   PICTURE: the form itself, one calm column, numbered sections
+   COLOUR and TYPE: white sheets on light grey, deep ink header, hi-vis orange accent; Barlow Condensed + Barlow
+   LAYOUT: header band, section links, sections as sheets, sticky save bar at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ed,#101419);--card:light-dark(#fff,#1a2027);--ink:light-dark(#141920,#e7eaed);--mut:light-dark(#5b6470,#9aa4af);--line:light-dark(#d9ddd8,#2c343d);--acc:#ff6b1a;--accInk:light-dark(#b8460a,#ff9a5c);--head:light-dark(#18232f,#0a0f14);--bad:light-dark(#c0261a,#ff7a6e);--chk:light-dark(#fff5ee,#2a1e16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+html{scroll-padding-top:72px}
+header{background:var(--head);color:#fff;padding:24px max(5vw,16px) 22px;border-bottom:5px solid var(--acc);display:flex;gap:18px;align-items:center}
+.logo{flex:none;width:clamp(96px,18vw,150px);background:#fff;border-radius:8px;padding:8px}
+@media(max-width:480px){header{flex-direction:column;align-items:flex-start}}
+header h1{font:700 clamp(28px,5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance;max-width:760px}
+header p{margin:0;color:#b9c3cd;font-size:15px;max-width:640px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font:600 14px Barlow,system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px clamp(14px,3vw,26px);margin-bottom:18px}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+h2 i{font-style:normal;color:var(--accInk)}
+.f{padding:12px 0;border-top:1px solid var(--line)}.f:first-of-type{border-top:0}
+.lab{display:block;font-weight:600;margin-bottom:6px}.rq{color:var(--bad);margin-left:3px}
+.hint{font-size:13px;color:var(--mut);margin:-2px 0 6px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.ck input:focus-visible+span{outline:3px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;min-height:44px}
+.ck input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--acc)}
+.ck:has(input:checked){background:var(--chk);border-color:var(--acc)}
+.opts{display:grid;gap:0}.opts.row{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0 6px}
+.sub{margin-top:6px}
+.card{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.signer{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:76px;border:1px dashed var(--mut);background:var(--bg)}
+.signer.has{border-style:solid;background:var(--card)}
+.signer b{display:block;font-size:16px}.signer small{color:var(--mut);font-weight:500}
+.signer .im{height:56px;background:#fff;border-radius:6px;display:grid;place-items:center;color:#8a929b;font-size:13px;border:1px solid var(--line)}
+.signer img{max-width:100%;max-height:52px}
+.rm{flex:none;padding:0 12px;color:var(--bad)}
+.add{width:100%;border:2px dashed var(--acc);color:var(--accInk);background:transparent;font-size:16px;min-height:52px}
+.add.alt{margin-top:8px;border-style:solid;border-width:1px;border-color:var(--line);color:var(--ink)}
+#askSum{margin:8px 0 0}
+.rqBody{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:12px}
+.rqBody .kind{grid-template-columns:1fr}
+.rqL{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.rqL h3{font:700 18px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.rqP{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rqP>span:first-child{flex:1}.rqP small{display:block;color:var(--mut)}.rqP .st{max-width:55%;font-weight:600;font-size:14px;text-align:right}
+.rqP .ok{color:var(--ok,#1f7a3a)}.rqP .wn{color:var(--accInk)}
+.rqLink{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sm{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,12px) calc(10px + env(safe-area-inset-bottom));height:100dvh}
+.smTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.smTop b{font:700 22px "Barlow Condensed",sans-serif}
+.pad{position:relative;flex:1;min-height:180px;background:#fff;border:1px solid #c9ced3;border-radius:10px;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.pad .ln{position:absolute;left:6%;right:6%;bottom:26%;border-bottom:2px solid #c3c9cf;pointer-events:none}
+.pad .ln::before{content:"✕";position:absolute;left:0;bottom:4px;color:#9aa4af;font-size:18px}
+.pad .ph{position:absolute;left:6%;bottom:calc(26% - 26px);color:#8a929b;font-size:14px;pointer-events:none}
+.smBot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.smBot button{min-height:52px;font-size:17px}
+.smTip{display:none;margin:0;font-size:13px;color:var(--mut)}
+@media(orientation:portrait) and (max-width:600px){.smTip{display:block}}
+body.lock{overflow:hidden}
+.step{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.big{min-height:56px;font-size:18px;margin-top:14px}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.kind .ck{margin:0}.sm small.ext{color:var(--mut)}
+.nl input{margin-bottom:6px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
+button{font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d04}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:9}
+.bar small{color:var(--mut)}.bb{display:flex;gap:8px;flex:none}
+#top{position:fixed;right:max(3vw,12px);bottom:calc(78px + env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;border-radius:50%;font-size:24px;line-height:1;padding:0;background:var(--head);color:#fff;border:2px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.f.bad .lab{color:var(--bad)}.f.bad input,.f.bad select,.f.bad textarea,.f.bad .signer,.f.bad .ck{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin-top:4px}
+#done{border:2px solid var(--acc)}
+#done .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note{font-size:14px;color:var(--mut)}
+.mail{overflow-wrap:anywhere;font-weight:600}
+.sentl{margin-top:8px!important}.sentl{display:flex;flex-wrap:wrap;gap:6px 18px}.sentl a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+a.btn{display:inline-flex;align-items:center;font:600 15px Barlow,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- Safety app additions (Hazard ID, Safe Start, home) ---- */
+.testbar{background:#ffd400;color:#1a1400;font:700 15px Barlow,system-ui,sans-serif;text-align:center;padding:8px 12px;border-bottom:2px solid #c9a700}
+.testbar small{display:block;font-weight:500;font-size:13px}
+.back{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.photos figure{margin:0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.photos img{display:block;width:100%;height:120px;object-fit:cover}
+.photos button{position:absolute;right:4px;top:4px;min-height:34px;padding:4px 10px;font-size:13px;background:var(--card);color:var(--bad)}
+.add input[type=file]{display:none}
+label.add{display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:600;cursor:pointer}
+.step h3{margin:0}
+.home{display:grid;gap:14px}
+.tile{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:18px 18px;min-height:96px}
+.tile:active{transform:scale(.99)}
+.tile b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.tile span{color:var(--mut);font-size:15px}
+.tile i{flex:none;font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--chk);color:var(--accInk);font:700 24px "Barlow Condensed",sans-serif}
+.tile em{margin-left:auto;font-style:normal;font-size:26px;color:var(--accInk)}

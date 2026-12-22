@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonnett’s Safe Start Process Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="safety.css">
+</head>
+<body>
+<div class="testbar" id="testbar" hidden>TEST COPY<small>Emails go only to the test address, marked [TEST]. Saved in Airtable as Test.</small></div>
+<header>
+  <img class="logo" alt="Boreal E-line Pump Down" src="logo.png">
+  <div><h1>Bonnett’s Safe Start Process Checklist</h1>
+  <p>Your answers save on this device as you go. Fields marked <b style="color:var(--acc)">*</b> are required.</p><p id="who" hidden></p><p class="sentl"><a href="safety.html">← Safety forms</a></p></div>
+</header>
+<nav id="nav"></nav>
+<main>
+  <form id="frm" novalidate></form>
+  <section id="done" hidden>
+    <h2 id="doneT">Form submitted</h2>
+    <p id="msg"></p>
+    <div class="acts">
+      <button type="button" class="pri" id="dl">Download PDF</button>
+      <button type="button" id="new">Start next form</button>
+    </div>
+  </section>
+</main>
+<div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-labelledby="smT">
+  <div class="smTop"><b id="smT">Signature</b><button type="button" id="smX">Cancel</button></div>
+  <div class="step" id="st1">
+    <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next" list="dlNames">
+    <label class="lab" for="smL" style="margin-top:12px">Last name</label><input type="text" id="smL" autocomplete="off" enterkeyhint="go">
+    <div class="err" id="smE1" role="alert"></div>
+    <button type="button" class="pri big" id="smGo">Sign →</button>
+  </div>
+  <div class="step" id="st2" hidden>
+    <div class="who"><span>Signing as <b id="smWho"></b></span><button type="button" id="smBack">Edit name</button></div>
+    <p class="smTip">Tip: turn your phone sideways for a wider signing area.</p>
+    <div class="pad"><canvas aria-label="Signature area"></canvas><span class="ln"></span><span class="ph">Sign above the line</span></div>
+    <div class="err" id="smE" role="alert"></div>
+    <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
+  </div>
+</div>
+<datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist><div id="dlHist" hidden></div>
+<button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
+<div id="busy" hidden role="status"></div>
+<div class="bar"><small id="status">Not saved yet</small><span class="bb"><button type="button" id="clear">Clear form</button><button type="button" class="pri" id="submit">Submit</button></span></div>
+<script>window.BOREAL_SIGNIN={signinPage:'https://borealpd.com/signin/',bar:false}</script>
+<script src="boreal-signin.js"></script>
+<script src="safety-forms.js"></script>
+<script>
+/* TEST = true: this is the test copy. Emails go only to the test address ([TEST]) and Airtable marks the row Test.
+   Going live: set TEST to false (the form then emails PD Safety and the unit/supervisor email). */
+const TEST=true;
+document.getElementById("testbar").hidden=!TEST;
+const iso=a=>a.vals("date")[0]||"";
+const send=[
+ {id:"unit",l:"Unit #",t:"text",list:"dlUnits",hint:"Fills in the unit email below",inJob:1},
+ {id:"unitEmail",l:"Wireline Unit (Supervisor/Manager) Email",t:"email",req:1,inJob:1,hint:"Gets a copy of the PDF, with PD Safety. Bonnett’s addresses only."}];
+const STEPS=[["plan", "PLAN"], ["communicate", "COMMUNICATE"], ["equipment", "CHECK EQUIPMENT"], ["area", "PREPARE AREA"], ["energy", "CONTROL ENERGY"], ["final", "FINAL CHECK"], ["start", "START WORK"]];
+SafetyForm({
+ key:"safestart-draft-v1",title:"Bonnett’s Safe Start Process Checklist",short:"Safe Start",signerWord:"Worker",
+ submit:"https://api.borealpd.com/pjha/safestart/"+(TEST?"test-submit":"submit"),
+ sections:[
+  {id:"job",t:"Job details",nav:"Job",f:[
+   {id:"date",l:"Date",t:"date",req:1,inJob:1},
+   {id:"time",l:"Time",t:"time",inJob:1},
+   {id:"client",l:"Company/Client",t:"text",req:1,inJob:1},
+   {id:"pad",l:"PAD/Location (LSD)",t:"text",req:1,inJob:1},
+   {id:"supervisor",l:"Supervisor Name",t:"name",req:1,me:1,inJob:1},
+   {id:"division",l:"Division",t:"text",req:1,def:"Pumpdown",inJob:1},
+   {id:"task",l:"Task",t:"textarea",req:1}]},
+  {id:"plan",t:"PLAN",nav:"Plan",always:1,hint:"Comply / Intervene / Stop Work Authority / Respect / Follow life saving rules / Well barriers / DROPS / Hands free / Pause when things change",f:[
+   {id:"plan",l:"Discussed",pl:"Discussed",t:"checks",o:["Site specific orientation", "Hazard Identification", "Permits (required)"]},
+   {id:"planOther",l:"If any other items were discussed in the PLAN step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"communicate",t:"COMMUNICATE",nav:"Communicate",always:1,hint:"Transition to work \u2013 ask open-ended questions. Personal and process safety (radios / hand signals / signage)",f:[
+   {id:"communicate",l:"Discussed",pl:"Discussed",t:"checks",o:["Pre job hazard assessment meeting", "Review safe work procedures", "Identify NO GO zones"]},
+   {id:"communicateOther",l:"If any other items were discussed in the COMMUNICATE step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"equipment",t:"CHECK EQUIPMENT",nav:"Check",always:1,hint:"Certified / Tested / Rated fit for purpose / Calibrated & no damage / Backup ready",f:[
+   {id:"equipment",l:"Discussed",pl:"Discussed",t:"checks",o:["Certified/Inspected", "Calibrated/Tested", "No visible damage"]},
+   {id:"equipmentOther",l:"If any other items were discussed in the CHECK EQUIPMENT step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"area",t:"PREPARE AREA",nav:"Prepare",always:1,hint:"Flat and level / Housekeeping / Red & NO-GO zones / SIMOPS \u2013 above, below, beside / Placement of equipment",f:[
+   {id:"area",l:"Discussed",pl:"Discussed",t:"checks",o:["Ensure level ground", "Housekeeping", "Barricade areas", "Obtain permits"]},
+   {id:"areaOther",l:"If any other items were discussed in the PREPARE AREA step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"energy",t:"CONTROL ENERGY",nav:"Control",always:1,hint:"Isolate (lock-out, tag-out and test) / Drain stored energy (gauge) / Line of fire / Escape route",f:[
+   {id:"energy",l:"Discussed",pl:"Discussed",t:"checks",o:["Isolate (lockout, tagout)", "Drained stored energy", "Line of fire", "Escape route"]},
+   {id:"energyOther",l:"If any other items were discussed in the CONTROL ENERGY step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"final",t:"FINAL CHECK",nav:"Final",always:1,hint:"100% ready to go / Contingencies in place / ER / Walk the line with P&ID",f:[
+   {id:"final",l:"Discussed",pl:"Discussed",t:"checks",o:["100 % ready to go", "Contingencies in place"]},
+   {id:"finalOther",l:"If any other items were discussed in the FINAL CHECK step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"start",t:"START WORK",nav:"Start",always:1,hint:"Comply / Intervene / Stop Work Authority / Respect / Follow life saving rules / Well barriers / DROPS / Hands free / Pause when things change",f:[
+   {id:"start",l:"Discussed",pl:"Discussed",t:"checks",o:["Ask questions of everyone (Hazards, controls, roles and responsibilities)", "Ask about FOCUS AREAS", "SAFETY ALERT (can this happen to us?)", "INTERVENTION – use stop work authority when required"]},
+   {id:"startOther",l:"If any other items were discussed in the START WORK step, please describe.",pl:"Other items discussed",t:"textarea"}]},
+  {id:"workers",t:"Workers involved",nav:"Workers",f:[
+   {id:"att",l:"Workers involved in the Safe Start Process",t:"att",req:1,hint:"Everyone involved signs. Tap + Add signature for each person."}]},
+  {id:"send",t:"Send to",nav:"Send",f:send}],
+ jobRows:[["Date","date"],["Time","time"],["Company/Client","client"],["PAD/Location (LSD)","pad"],["Supervisor","supervisor"],["Division","division"],["Unit/Supervisor email","unitEmail"],["Workers",a=>String(a.atts().length||"")]],
+ sub:a=>[a.gv("client"),a.gv("pad"),a.gv("date")],
+ subject:a=>"Safe Start – "+[a.gv("client"),a.gv("pad"),a.gv("date"),a.gv("supervisor")].filter(Boolean).join(" – "),
+ filename:a=>("Safe Start "+[iso(a),a.gv("client"),a.gv("pad")].filter(Boolean).join(" ")).replace(/[^\w.\- ]+/g,"_").slice(0,110),
+ unitEmail:a=>a.gv("unitEmail"),
+ record:a=>({date:iso(a),time:a.gv("time"),client:a.gv("client"),pad:a.gv("pad"),supervisor:a.gv("supervisor"),division:a.gv("division"),task:a.gv("task"),
+  steps:STEPS.map(([id,t])=>{const v=a.gv(id),o=a.gv(id+"Other");return t+": "+(v||"nothing ticked")+(o?"\n  Other: "+o:"")}).join("\n"),
+  workers:a.atts().map(w=>({name:(w.first+" "+w.last).trim(),signed:!!w.sig}))})
+});
+</script>
+</body>
+</html>
