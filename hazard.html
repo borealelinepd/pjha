@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonnett’s Hazard ID Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="safety.css">
+</head>
+<body>
+<div class="testbar" id="testbar" hidden>TEST COPY<small>Emails go only to the test address, marked [TEST]. Saved in Airtable as Test.</small></div>
+<header>
+  <img class="logo" alt="Boreal E-line Pump Down" src="logo.png">
+  <div><h1>Bonnett’s Hazard ID Form</h1>
+  <p>Your answers save on this device as you go. Fields marked <b style="color:var(--acc)">*</b> are required.</p><p id="who" hidden></p><p class="sentl"><a href="safety.html">← Safety forms</a></p></div>
+</header>
+<nav id="nav"></nav>
+<main>
+  <form id="frm" novalidate></form>
+  <section id="done" hidden>
+    <h2 id="doneT">Form submitted</h2>
+    <p id="msg"></p>
+    <div class="acts">
+      <button type="button" class="pri" id="dl">Download PDF</button>
+      <button type="button" id="new">Start next form</button>
+    </div>
+  </section>
+</main>
+<div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-labelledby="smT">
+  <div class="smTop"><b id="smT">Signature</b><button type="button" id="smX">Cancel</button></div>
+  <div class="step" id="st1">
+    <label class="lab" for="smF">First name</label><input type="text" id="smF" autocomplete="off" enterkeyhint="next" list="dlNames">
+    <label class="lab" for="smL" style="margin-top:12px">Last name</label><input type="text" id="smL" autocomplete="off" enterkeyhint="go">
+    <div class="err" id="smE1" role="alert"></div>
+    <button type="button" class="pri big" id="smGo">Sign →</button>
+  </div>
+  <div class="step" id="st2" hidden>
+    <div class="who"><span>Signing as <b id="smWho"></b></span><button type="button" id="smBack">Edit name</button></div>
+    <p class="smTip">Tip: turn your phone sideways for a wider signing area.</p>
+    <div class="pad"><canvas aria-label="Signature area"></canvas><span class="ln"></span><span class="ph">Sign above the line</span></div>
+    <div class="err" id="smE" role="alert"></div>
+    <div class="smBot"><button type="button" id="smC">Clear</button><button type="button" class="pri" id="smS">Save signature</button></div>
+  </div>
+</div>
+<datalist id="dlNames"></datalist><datalist id="dlUnits"></datalist><div id="dlHist" hidden></div>
+<button type="button" id="top" aria-label="Scroll to top" hidden>↑</button>
+<div id="busy" hidden role="status"></div>
+<div class="bar"><small id="status">Not saved yet</small><span class="bb"><button type="button" id="clear">Clear form</button><button type="button" class="pri" id="submit">Submit</button></span></div>
+<script>window.BOREAL_SIGNIN={signinPage:'https://borealpd.com/signin/',bar:false}</script>
+<script src="boreal-signin.js"></script>
+<script src="safety-forms.js"></script>
+<script>
+/* TEST = true: this is the test copy. Emails go only to the test address ([TEST]) and Airtable marks the row Test.
+   Going live: set TEST to false (the form then emails PD Safety and the unit/supervisor email). */
+const TEST=true;
+document.getElementById("testbar").hidden=!TEST;
+const iso=a=>a.vals("date")[0]||"";
+const send=[
+ {id:"unit",l:"Unit #",t:"text",list:"dlUnits",hint:"Fills in the unit email below",inJob:1},
+ {id:"unitEmail",l:"Wireline Unit (Supervisor/Manager) Email",t:"email",req:1,inJob:1,hint:"Gets a copy of the PDF, with PD Safety. Bonnett’s addresses only."}];
+SafetyForm({
+ key:"hazard-draft-v1",title:"Bonnett’s Hazard ID Form",short:"Hazard ID",
+ submit:"https://api.borealpd.com/pjha/hazard/"+(TEST?"test-submit":"submit"),
+ nextMsg:"Next form ready – your details kept, hazard and photos cleared",
+ sections:[
+  {id:"details",t:"Details",f:[
+   {id:"date",l:"Date",t:"date",req:1,inJob:1},
+   {id:"time",l:"Time",t:"time",inJob:1},
+   {id:"employee",l:"Employee Name",t:"name",req:1,me:1,inJob:1},
+   {id:"division",l:"Division",t:"text",req:1,def:"Pumpdown",inJob:1},
+   {id:"client",l:"Company/Client",t:"text",inJob:1},
+   {id:"location",l:"Location/LSD",t:"text",req:1,inJob:1}]},
+  {id:"hazard",t:"Hazard",f:[
+   {id:"hazardText",l:"Detailed description of hazard (and steps to correct it, if applicable)",pl:"Hazard (and steps to correct it)",t:"textarea",req:1,clear:1},
+   {id:"photos",l:"Photos",t:"photos",clear:1,hint:"Optional. Take a photo or pick one from the phone, up to 6."},
+   {id:"frequency",l:"Frequency",t:"radio",req:1,clear:1,inJob:1,o:["Occurs one or more times each day","Occurs one or more times each week","Occurs one or more times each month","Occurs one or more times every 6 months","Occurs less than every 6 months"]},
+   {id:"severity",l:"Severity",t:"radio",req:1,row:1,clear:1,inJob:1,o:["Minor","Moderate","Serious"]}]},
+  {id:"send",t:"Send to",nav:"Send",f:send}],
+ jobRows:[["Date","date"],["Time","time"],["Employee","employee"],["Division","division"],["Company/Client","client"],["Location/LSD","location"],["Frequency","frequency"],["Severity","severity"],["Unit/Supervisor email","unitEmail"]],
+ sub:a=>[a.gv("location"),a.gv("date"),a.gv("employee")],
+ subject:a=>"Hazard ID – "+[a.gv("location"),a.gv("date"),a.gv("employee")].filter(Boolean).join(" – "),
+ filename:a=>("Hazard ID "+[iso(a),a.gv("location"),a.gv("employee")].filter(Boolean).join(" ")).replace(/[^\w.\- ]+/g,"_").slice(0,110),
+ unitEmail:a=>a.gv("unitEmail"),
+ record:a=>({date:iso(a),time:a.gv("time"),employee:a.gv("employee"),division:a.gv("division"),client:a.gv("client"),location:a.gv("location"),hazard:a.gv("hazardText"),frequency:a.gv("frequency"),severity:a.gv("severity")})
+});
+</script>
+</body>
+</html>
