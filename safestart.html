@@ -13,7 +13,7 @@
 <header>
   <img class="logo" alt="Boreal E-line Pump Down" src="logo.png">
   <div><h1>Bonnett’s Safe Start Process Checklist</h1>
-  <p>Your answers save on this device as you go. Fields marked <b style="color:var(--acc)">*</b> are required.</p><p id="who" hidden></p><p class="sentl"><a href="safety.html">← Safety forms</a></p></div>
+  <p>Your answers save on this device as you go. Fields marked <b style="color:var(--acc)">*</b> are required.</p><p id="who" hidden></p><p class="sentl"><a href="./">← Safety forms</a></p></div>
 </header>
 <nav id="nav"></nav>
 <main>
@@ -53,7 +53,7 @@
 <script>
 /* TEST = true: this is the test copy. Emails go only to the test address ([TEST]) and Airtable marks the row Test.
    Going live: set TEST to false (the form then emails PD Safety and the unit/supervisor email). */
-const TEST=true;
+const TEST=false;
 document.getElementById("testbar").hidden=!TEST;
 const iso=a=>a.vals("date")[0]||"";
 const send=[
