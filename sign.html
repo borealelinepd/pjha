@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Signing page for a PJHA filled in on someone else's phone (opened from a notification or a shared link).
-   Same look as the form (index.html). People here can read the PJHA and add signatures only. */
+   Same look as the form (pjha.html). People here can read the PJHA and add signatures only. */
 :root{color-scheme:light dark;--bg:light-dark(#eef0ed,#101419);--card:light-dark(#fff,#1a2027);--ink:light-dark(#141920,#e7eaed);--mut:light-dark(#5b6470,#9aa4af);--line:light-dark(#d9ddd8,#2c343d);--acc:#ff6b1a;--accInk:light-dark(#b8460a,#ff9a5c);--head:light-dark(#18232f,#0a0f14);--bad:light-dark(#c0261a,#ff7a6e);--ok:light-dark(#1f7a3a,#6fd08c);--chk:light-dark(#fff5ee,#2a1e16)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
@@ -111,7 +111,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const id=new URLSearchParams(location.search).get("id")||"";
 let view=null;
 
-/* The PJHA copy is shown in a frame with scripts off. Same report styles as the PDF (index.html), but in one column. */
+/* The PJHA copy is shown in a frame with scripts off. Same report styles as the PDF (pjha.html), but in one column. */
 const DOC_CSS=`body{margin:0;padding:12px;background:#fff;color:#000;font:13px/1.4 Arial,Helvetica,sans-serif}
 .bk{margin-bottom:8px}.rh{display:flex;gap:12px;align-items:center;border-bottom:3px solid #ff6b1a;padding-bottom:8px}
 .rh img{width:72px;height:auto}.rh h1{font:700 17px/1.2 Arial,Helvetica,sans-serif;margin:0}.rh p{margin:4px 0 0;font-size:12px;color:#444}
